@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PPSC One Paper – Daily Test</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#1b1f24;--mu:#5d6772;--bd:#d8dee4;--ac:#0b6b4f;--acd:#084f3a;--ok:#e3f5ec;--bad:#fdeaea;--warn:#b45309;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{--bg:#12161a;--card:#1c2228;--tx:#eceff2;--mu:#a2acb7;--bd:#36404a;--ac:#3fbf93;--acd:#2e9c76;--ok:#173a2c;--bad:#442020;--warn:#f0b050}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+.w{max-width:760px;margin:0 auto;padding:14px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:12px 0}
+h1{font-size:21px;margin:0 0 4px}h2{font-size:18px;margin:0 0 8px}
+.m{color:var(--mu);font-size:14px}.b{font-weight:600}
+input[type=text]{width:100%;padding:13px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:16px}
+button,a.btn{display:inline-block;background:var(--ac);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;cursor:pointer;text-decoration:none;font-family:inherit}
+button:hover,a.btn:hover{background:var(--acd)}
+button.s{background:transparent;color:var(--ac);border:1px solid var(--ac)}button.s:hover{background:var(--ok)}
+button:disabled{opacity:.45;cursor:default}
+.err{color:#c0392b;font-size:14px;min-height:20px;margin-top:6px}
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#timer{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}#timer.low{color:#c0392b}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.3px;padding:3px 10px;border-radius:99px;background:var(--ok);color:var(--ac);margin-bottom:8px}
+.q{font-size:18px;font-weight:600;margin:6px 0 12px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--tx);border:2px solid var(--bd);border-radius:12px;padding:13px 14px;margin:9px 0;font-size:16px;line-height:1.4}
+.opt:hover{background:var(--bg)}.opt.sel{border-color:var(--ac);background:var(--ok);font-weight:600}
+.nav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.pal{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:10px}
+.pal button{padding:8px 0;font-size:13px;border-radius:8px;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.pal button.a{background:var(--ok);border-color:var(--ac)}.pal button.cur{outline:2px solid var(--ac)}
+#sc{font-size:44px;font-weight:800;line-height:1.1}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.stats div{flex:1;min-width:90px;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}
+.stats b{display:block;font-size:22px}
+.rv .o{padding:8px 12px;border:1px solid var(--bd);border-radius:10px;margin:6px 0;font-size:15px}
+.rv .o.ok{background:var(--ok);border-color:var(--ac)}.rv .o.no{background:var(--bad);border-color:#c0392b}
+.rv .e{font-size:14px;color:var(--mu);margin-top:6px}
+.sec{font-weight:700;color:var(--ac);margin:18px 0 4px}
+.st{font-size:14px;margin-top:8px}.st.ok{color:var(--ac)}.st.w{color:var(--warn)}
+@media (max-width:520px){.pal{grid-template-columns:repeat(6,1fr)}.q{font-size:17px}}
+</style></head><body><div class="w">
+
+<div class="c" id="hdr"><h1>PPSC One Paper – Daily Test</h1>
+<div class="b" id="dayline"></div><div class="m" id="detail"></div></div>
+
+<div class="c" id="s-name">
+ <h2>Enter your full name</h2>
+ <input type="text" id="nm" placeholder="Your full name" autocomplete="name" maxlength="60">
+ <div class="err" id="er"></div>
+ <p class="m">60 MCQs · 20 Wren &amp; Martin + 20 One-Liner + 20 IBES Islamic Studies · 60 minutes · Only 1 attempt. If you leave by mistake, enter the same name to continue.</p>
+ <button id="go">Start Test</button>
+</div>
+
+<div id="s-test" hidden>
+ <div class="bar"><div><span class="b" id="prog"></span><div class="m" id="answered"></div></div><div id="timer">60:00</div></div>
+ <div class="c" id="qcard"></div>
+ <div class="nav"><button class="s" id="prev">← Previous</button><button class="s" id="pal">Question list</button><button id="next">Next →</button></div>
+ <div class="c" id="palbox" hidden><div class="m">Tap a number to jump. Green = answered.</div><div class="pal" id="palgrid"></div></div>
+ <div class="c" style="text-align:center"><button id="finish" style="background:#b42318">Finish Test</button></div>
+</div>
+
+<div id="s-result" hidden></div>
+
+<div class="c m" id="note"><b>Note:</b> To join the Preparation WhatsApp Group, contact Abdul Qayoom on WhatsApp: <b>0304-2426104</b>. A new test is posted daily.
+<div style="margin-top:12px"><a class="btn" href="https://chat.whatsapp.com/F0wndTBZljPIiZBIMJ2VIA?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener">Join WhatsApp Group</a></div></div>
+</div>
+
+<script>
+/* ========= DAILY SETTINGS (change these every day) ========= */
+var CONFIG={
+ day:"Test No. 19",
+ date:"23 December 2026",
+ subjectShort:"Wren & Martin book, One-Liner file and IBES Islamic Studies book",
+ subjectDetail:"Wren & Martin Ch. 23 · One-Liner pages 41–43 · IBES Islamic Studies Q1001–1200",
+ minutes:60
+};
+var FIREBASE_CONFIG={
+ apiKey:"AIzaSyD9Ovd8WwuFnWacLywxqHKeJFLrOvxkfcE",
+ authDomain:"ppsc-test-preparation-d541e.firebaseapp.com",
+ projectId:"ppsc-test-preparation-d541e",
+ storageBucket:"ppsc-test-preparation-d541e.firebasestorage.app",
+ messagingSenderId:"422632141731",
+ appId:"1:422632141731:web:d7c178521b02ca0a8ba016"
+};
+var COLLECTION="test_results",PENDING_KEY="ppsc_pending_results";
+/* ========= QUESTIONS: section | question | correct | wrong | wrong | wrong | explanation ========= */
+var RAW=`WM|“Mood” means:|The mode or manner in which the action denoted by the verb is represented|The time of an action|The person who does an action|The number of the subject|Mood comes from Latin modus (manner). (Wren & Martin, § 202)
+WM|How many Moods are there in English?|Three|Two|Four|Five|Indicative, Imperative and Subjunctive. (§ 203)
+WM|The three Moods in English are:|Indicative, Imperative, Subjunctive|Active, Passive, Neutral|Simple, Compound, Complex|Positive, Comparative, Superlative|These are the three moods named in § 203.
+WM|“Rama goes to school daily.” The verb is in the ______ Mood.|Indicative|Imperative|Subjunctive|Optative|It makes a statement of fact. (§ 204)
+WM|“Have you found your book?” The verb is in the ______ Mood.|Indicative|Imperative|Subjunctive|Conditional|The Indicative Mood is also used to ask a question. (§ 204)
+WM|“If it rains, I shall stay at home.” The verb ‘rains’ is in the ______ Mood.|Indicative|Imperative|Subjunctive|Potential|A supposition assumed as a fact takes the Indicative. (§ 205)
+WM|“Wait there.” The verb is in the ______ Mood.|Imperative|Indicative|Subjunctive|Infinitive|It expresses a command. (§ 206)
+WM|“Be steady.” The Imperative Mood is used here to express:|An exhortation|A command|An entreaty|A statement of fact|Be steady / Take care of your health are exhortations. (§ 206)
+WM|“Have mercy upon us.” The Imperative Mood is used here to express:|An entreaty or prayer|A command|An exhortation|A supposition|An entreaty or prayer. (§ 206)
+WM|The Imperative Mood can strictly be used only in the:|Second Person|First Person|Third Person|Plural only|The person commanded must be the person spoken to. (§ 206 Note 1)
+WM|In the First and Third Persons, a like sense to the Imperative is expressed by using the auxiliary verb:|let|shall|may|would|Let me go. Let us go. Let him go. (§ 206 Note 1)
+WM|The Subject of a verb in the Imperative Mood is usually:|Omitted (understood as ‘you’)|Always ‘he’|Always expressed|The object|“Wait there” = (You) wait there. (§ 206 Note 2)
+WM|“God save the King!” The verb is in the ______ Mood.|Present Subjunctive|Imperative|Indicative|Past Subjunctive|Traditional phrases of wish or hope use the Present Subjunctive. (§ 208)
+WM|“I wish I were a millionaire.” The verb ‘were’ is in the ______ Mood.|Past Subjunctive|Present Subjunctive|Imperative|Indicative|After ‘wish’ the Past Subjunctive shows an unreal situation. (§ 209)
+WM|“If I were you, I should not do that.” ‘Were’ expresses:|Unreality in the present|A command|A statement of fact|A prayer|After ‘if’ the Past Subjunctive expresses improbability or unreality. (§ 209)
+WM|“He walks as though he were drunk.” ‘Were’ is in the:|Past Subjunctive|Present Subjunctive|Imperative|Indicative|After ‘as if / as though’ the Past Subjunctive indicates unreality. (§ 209)
+WM|“It is time we ______.” (to imply it is late)|started|start|will start|were starting|After ‘it is time + subject’ the Past Subjunctive is used. (§ 209)
+WM|“I would rather you ______ by air.” (preference)|went|go|will go|going|After ‘would rather + subject’ the Past Subjunctive is used. (§ 209)
+WM|“I move that Mr. Gupta be appointed Chairman.” ‘Be appointed’ is in the:|Present Subjunctive|Past Subjunctive|Imperative|Indicative|In formal English, a noun clause after a verb of desire or intention takes the Present Subjunctive. (§ 208)
+WM|Which Mood scarcely exists in present-day English?|Subjunctive|Indicative|Imperative|Infinitive|W&M, § 207: the Subjunctive Mood scarcely exists today.
+OL|Choose the word/words that best complete the sentence: Through past ______ experiences, we must prepare ______ for future challenges.|bitter, ourselves|bitter, themselves|bitterly, ourselves|better, yourself|‘Bitter experiences’ and the reflexive ‘ourselves’ fit the sentence. (One-Liner Q878)
+OL|Unless you ______ hard you cannot succeed.|work|will work|worked|are working|‘Unless’ takes the simple present for a future condition. (One-Liner Q879)
+OL|It was the blue car ______ caused the accident.|which|who|whom|whose|‘Which’ refers to a thing. (One-Liner Q880)
+OL|Excuse me, could I ______ this dress, please?|try on|try up|try in|try for|‘Try on’ = to wear a garment to check the fit. (One-Liner Q883)
+OL|Choose the antonym of ABORIGINAL:|Modern|Native|Ancient|Indigenous|Aboriginal = original or ancient inhabitant; modern is the opposite. (One-Liner Q884)
+OL|Choose the synonym of ECONOMIZE:|Save|Waste|Spend|Squander|Economize = to use something carefully, to save. (One-Liner Q885)
+OL|Choose the synonym of BELLICOSE:|Warlike|Peaceful|Gentle|Calm|Bellicose = demonstrating aggression, warlike. (One-Liner Q886)
+OL|One-word substitute for “a fear of heights”:|Acrophobia|Claustrophobia|Hydrophobia|Xenophobia|Acrophobia = extreme fear of heights. (One-Liner Q887)
+OL|Choose the correct sentence.|One should do one's duty.|One should do her duty.|One should do your duty.|One should do their duty.|After the pronoun ‘one’ use ‘one's’. (One-Liner Q888)
+OL|Meaning of the idiom “To be rolling in money”:|Very rich|Very poor|Careless|Generous|It means having a great deal of money. (One-Liner Q896)
+OL|Meaning of the idiom “To throw up the sponge”:|To surrender or give up a contest|To clean something|To start a fight|To win easily|It comes from boxing, where throwing in the sponge meant giving up. (One-Liner Q897)
+OL|The defence of the oil installation had been assigned ______ my regiment.|to|at|on|with|‘Assign’ takes the preposition ‘to’. (One-Liner Q899)
+OL|Complete the proverb: A wolf in sheep's ______.|clothing|skin|coat|wool|A wolf in sheep's clothing = a harmful person who looks harmless. (One-Liner Q901)
+OL|One-word substitute for “a group of fish”:|Shoal|Herd|Flock|Pack|A group of fish is a shoal. (One-Liner Q902)
+OL|One-word substitute for “a post for which no salary is paid”:|Honorary|Voluntary|Ordinary|Temporary|An honorary post is held without payment. (One-Liner Q905)
+OL|Meaning of the idiom “To turn the tables”:|To reverse the condition completely|To clean the furniture|To lose a game|To stay silent|It means to reverse a situation. (One-Liner Q907)
+OL|Complete the proverb: Every cloud has a ______.|silver lining|dark side|golden edge|bright end|Every difficulty has something good in it. (One-Liner Q909)
+OL|Change the voice: “Take the chair out.”|Let the chair be taken out.|The chair is taken out.|The chair was taken out.|Take out the chair is let.|An imperative sentence becomes ‘Let + object + be + V3’. (One-Liner Q913)
+OL|Choose the antonym of OBSTREPEROUS:|Tame|Noisy|Rowdy|Unruly|Obstreperous = noisy and difficult to control; tame is the opposite. (One-Liner Q915)
+OL|Complete the proverb: Out of the frying-pan ______.|into the fire|into the water|into the pot|out of danger|It means from a bad situation into a worse one. (One-Liner Q917)
+IB|What caused Hazrat Usman's (RA) death?|He was martyred by rebels|He died in a battlefield|He died a natural death|None of these|Hazrat Usman (RA) was martyred by rebels in his own house. (IBES Q1001)
+IB|Which wife of Hazrat Usman (RA) defended him during the siege and was wounded?|Hazrat Nailah bint Farafisa|Hazrat Ruqayyah|Hazrat Umm Kulthum|Hazrat Fatimah bint Abdul Malik|Nailah bint Farafisa lost her fingers defending him. (IBES Q1002)
+IB|The first child who accepted Islam was:|Hazrat Ali (RA)|Hazrat Umar (RA)|Hazrat Usman (RA)|Hazrat Abu Bakr (RA)|Hazrat Ali (RA) was a child when he accepted Islam. (IBES Q1008)
+IB|What was the time of Khilafat of Hazrat Ali (RA)?|4 years and 9 months|4 years and one month|3 years|2 years|His caliphate lasted from 35 AH to 40 AH. (IBES Q1015)
+IB|Hazrat Ali (RA) shifted the capital from Medina to:|Kufa|Basra|Damascus|Baghdad|He made Kufa the capital. (IBES Q1020)
+IB|Hazrat Ali (RA) was martyred on:|21 Ramazan, 40 Hijri|17 Rajab, 40 Hijri|21 Shaban, 40 Hijri|17 Ramazan, 40 Hijri|He was struck in the Fajr prayer and passed away on 21 Ramazan. (IBES Q1043)
+IB|The capital of the Ummayad dynasty was:|Damascus|Baghdad|Cairo|None of these|Damascus was the Umayyad capital. (IBES Q1050)
+IB|Who was the founder of the Ummayad Dynasty?|Ameer Muavia (RA)|Walid Bin Abdul Malik|Marwan Bin Hakam|None of these|Ameer Muavia (RA) founded the dynasty in 661 AD. (IBES Q1052)
+IB|The Muslims invaded Spain in:|711 C.E|701 C.E|717 C.E|None of these|Tariq bin Ziyad crossed into Spain in 711 CE. (IBES Q1128)
+IB|Who was the first caliph of the Umayyads to become the ruler (Khalifa) of Spain?|Abdul Rehman-I|Marwan-I|Marwan-II|None of these|Abdul Rehman-I (ad-Dakhil) founded the Umayyad state in Spain. (IBES Q1129)
+IB|Who among the following is known as the “Falcon of Andalus”?|Abdul Rahman I|Hisham I|Abdul Rahman II|Almanzor|Abdul Rahman I was called Saqr Quraysh (the Falcon). (IBES Q1130)
+IB|Who was the founder of the Islamic State in Spain?|Ameer Abdur Rehman-I|Ameer Al-Qurtubi|Ameer Tariq|Ameer Al-Mu'minin|He escaped from the Abbasids and ruled Spain from 756. (IBES Q1131)
+IB|The Cordoba Mosque was built by which ruler?|Abdul Rehman I|Abdul Rehman II|Abdul Rehman III|Amr Ibn Hasam|Abdul Rehman I began the Great Mosque of Cordoba. (IBES Q1132)
+IB|In 1492, when Muslims were driven out of Spain, what were the names of the King and Queen?|Ferdinand and Isabella|Ferdinand and Egilona|Charles and Isabella|Roderic and Cindra|Ferdinand and Isabella conquered Granada in 1492. (IBES Q1133)
+IB|The Alhambra Palace is located in which Spanish city?|Grenada|Valencia|Cordoba|Seville|The Alhambra is in Granada. (IBES Q1135)
+IB|Give the name of the founder of the Abbasid dynasty who is historically known as “As-Saffah”:|Abu Al-Abbas|Al-Mansoor|Al-Mahdi|None of these|Abul Abbas as-Saffah founded the Abbasid caliphate in 750 AD. (IBES Q1139)
+IB|محمد بن قاسم نے سندھ کو کب فتح کیا؟|712ء|715ء|709ء|705ء|محمد بن قاسم نے 712 عیسوی میں سندھ فتح کیا۔ (IBES Q1103)
+IB|دمشق کی جامع مسجد کس نے بنوائی؟|ولید بن عبدالملک|عمر بن عبدالعزیز|یزید بن معاویہ|عبدالملک بن مروان|جامع اموی دمشق ولید بن عبدالملک نے بنوائی۔ (IBES Q1099)
+IB|جنگِ جمل میں حضرت علیؓ کا مقابلہ کس کے ساتھ تھا؟|حضرت عائشہؓ|حضرت عثمانؓ|حضرت معاویہؓ|حضرت ابوبکرؓ|جنگِ جمل 36 ہجری میں حضرت علیؓ اور حضرت عائشہؓ کے لشکروں کے درمیان ہوئی۔ (IBES Q1022)
+IB|اموی خلفاء کی کل تعداد کتنی تھی؟|14|23|20|ان میں سے کوئی نہیں|بنو امیہ کے تقریباً چودہ خلفاء گزرے۔ (IBES Q1049)`;
+var SECTIONS={WM:"Wren & Martin",OL:"One-Liner",IB:"IBES Islamic Studies"};
+var ALL=RAW.split("\n").map(function(l){var p=l.split("|");return{sec:p[0],q:p[1],c:p[2],o:[p[2],p[3],p[4],p[5]],e:p[6]}});
+var TOTAL=ALL.length,DB=null,S=null,nm="",timerId=null;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function show(id){["s-name","s-test","s-result"].forEach(function(x){$(x).hidden=(x!==id)});window.scrollTo(0,0)}
+function key(){return "ppsc_"+CONFIG.day.toLowerCase().replace(/\s+/g,"")+"_"+nm.toLowerCase().replace(/\s+/g," ")}
+function ld(){try{return JSON.parse(localStorage.getItem(key()))}catch(e){return null}}
+function sv(){try{localStorage.setItem(key(),JSON.stringify(S))}catch(e){}}
+$("dayline").textContent=CONFIG.day+" - "+CONFIG.subjectShort;
+$("detail").textContent=CONFIG.subjectDetail+" · "+CONFIG.date;
+document.title="PPSC One Paper – "+CONFIG.day;
+
+/* ---------- Firebase helpers ---------- */
+function loadScript(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function getDB(){
+ if(DB)return Promise.resolve(DB);
+ var ready=(window.firebase&&firebase.firestore)?Promise.resolve():
+  loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js").then(function(){return loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js")});
+ return ready.then(function(){if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();return DB})}
+function getPending(){try{return JSON.parse(localStorage.getItem(PENDING_KEY))||[]}catch(e){return[]}}
+function setPending(a){try{localStorage.setItem(PENDING_KEY,JSON.stringify(a))}catch(e){}}
+function setStatus(ok,msg){var e=$("savest");if(e){e.className="st "+(ok?"ok":"w");e.textContent=msg}}
+function flushPending(){
+ var q=getPending();if(!q.length)return Promise.resolve(true);
+ return getDB().then(function(db){
+  var chain=Promise.resolve();
+  q.forEach(function(r){chain=chain.then(function(){
+   var d={studentName:r.studentName,testDay:r.testDay,testSubject:r.testSubject,totalMarks:r.totalMarks,correct:r.correct,wrong:r.wrong,unanswered:r.unanswered,
+    timestamp:(Date.now()-new Date(r.iso).getTime()<300000)?firebase.firestore.FieldValue.serverTimestamp():firebase.firestore.Timestamp.fromDate(new Date(r.iso))};
+   return db.collection(COLLECTION).add(d).then(function(){var p=getPending().filter(function(x){return x.id!==r.id});setPending(p)})})});
+  return chain}).then(function(){return true},function(){return false})}
+window.addEventListener("online",function(){flushPending().then(function(ok){if(ok&&S&&S.done&&getPending().length===0)setStatus(true,"✅ Your result has been saved.")})});
+
+/* ---------- start / resume ---------- */
+$("go").onclick=function(){
+ nm=$("nm").value.trim().replace(/\s+/g," ");
+ if(nm.length<3){$("er").textContent="Please enter your full name.";return}
+ $("er").textContent="";
+ var d=ld();
+ if(d&&d.order){S=d;if(S.name)nm=S.name;
+  if(S.done){showResult(true);return}
+  if(timeLeft()<=0){finish(true);return}
+  startTest(true);return}
+ $("go").disabled=true;$("er").textContent="Checking…";
+ checkDuplicate().then(function(prev){
+  $("go").disabled=false;
+  if(prev){$("er").textContent="You have already attempted this test ("+CONFIG.day+"). Your score: "+prev.totalMarks+"/"+TOTAL+". Only 1 attempt is allowed.";return}
+  $("er").textContent="";newTest()})};
+function checkDuplicate(){
+ var t=new Promise(function(res){setTimeout(function(){res(null)},4000)});
+ var q=getDB().then(function(db){return db.collection(COLLECTION).where("studentName","==",nm).where("testDay","==",CONFIG.day).limit(1).get()})
+  .then(function(snap){return snap.empty?null:snap.docs[0].data()},function(){return null});
+ return Promise.race([q,t])}
+function newTest(){
+ var idx={WM:[],OL:[],IB:[]};ALL.forEach(function(x,i){idx[x.sec].push(i)});
+ var order=sh(idx.WM).concat(sh(idx.OL),sh(idx.IB));
+ S={name:nm,order:order,perm:order.map(function(){return sh([0,1,2,3])}),ans:order.map(function(){return -1}),idx:0,start:Date.now(),done:false,result:null,saved:false};
+ sv();startTest(false)}
+function timeLeft(){return CONFIG.minutes*60-Math.floor((Date.now()-S.start)/1000)}
+function startTest(resumed){
+ show("s-test");render();tick();clearInterval(timerId);timerId=setInterval(tick,1000);
+ window.onbeforeunload=function(e){if(S&&!S.done){e.preventDefault();e.returnValue="";return ""}}}
+function tick(){
+ var t=timeLeft();if(t<=0){clearInterval(timerId);$("timer").textContent="00:00";finish(true);return}
+ var m=Math.floor(t/60),s=t%60;$("timer").textContent=(m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+ $("timer").className=t<=300?"low":""}
+
+/* ---------- question screen ---------- */
+function render(){
+ var i=S.idx,x=ALL[S.order[i]];
+ $("prog").textContent="Question "+(i+1)+" of "+TOTAL;
+ var an=S.ans.filter(function(a){return a>=0}).length;$("answered").textContent="Answered "+an+" / "+TOTAL;
+ var h='<span class="tag">'+esc(SECTIONS[x.sec])+'</span><div class="q">'+(i+1)+'. '+esc(x.q)+'</div>';
+ for(var j=0;j<4;j++)h+='<button class="opt'+(S.ans[i]===j?' sel':'')+'" data-j="'+j+'">'+String.fromCharCode(65+j)+') '+esc(x.o[S.perm[i][j]])+'</button>';
+ $("qcard").innerHTML=h;
+ var bs=$("qcard").querySelectorAll(".opt");for(var k=0;k<bs.length;k++)bs[k].onclick=function(){pick(+this.getAttribute("data-j"))};
+ $("prev").disabled=(i===0);$("next").disabled=(i===TOTAL-1);
+ var g="";for(var n=0;n<TOTAL;n++)g+='<button data-n="'+n+'" class="'+(S.ans[n]>=0?'a':'')+(n===i?' cur':'')+'">'+(n+1)+'</button>';
+ $("palgrid").innerHTML=g;var ps=$("palgrid").querySelectorAll("button");for(var p=0;p<ps.length;p++)ps[p].onclick=function(){S.idx=+this.getAttribute("data-n");sv();render();window.scrollTo(0,0)}}
+function pick(j){S.ans[S.idx]=j;sv();render()}
+$("prev").onclick=function(){if(S.idx>0){S.idx--;sv();render();window.scrollTo(0,0)}};
+$("next").onclick=function(){if(S.idx<TOTAL-1){S.idx++;sv();render();window.scrollTo(0,0)}};
+$("pal").onclick=function(){$("palbox").hidden=!$("palbox").hidden};
+$("finish").onclick=function(){
+ var un=S.ans.filter(function(a){return a<0}).length;
+ if(confirm(un?("You have "+un+" unanswered question(s). Finish the test now?"):"Finish the test now?"))finish(false)};
+
+/* ---------- finish & result ---------- */
+function finish(auto){
+ if(S.done){showResult(false);return}
+ clearInterval(timerId);
+ var c=0,un=0;
+ S.order.forEach(function(q,i){var a=S.ans[i];if(a<0)un++;else if(S.perm[i][a]===0)c++});
+ S.done=true;S.result={correct:c,wrong:TOTAL-c,unanswered:un,total:c,iso:new Date().toISOString(),auto:!!auto};
+ sv();window.onbeforeunload=null;
+ var rec={id:String(Date.now())+Math.random().toString(36).slice(2,7),studentName:nm,testDay:CONFIG.day,
+  testSubject:CONFIG.day+" - "+CONFIG.subjectDetail,totalMarks:c,correct:c,wrong:TOTAL-c,unanswered:un,iso:S.result.iso};
+ var p=getPending();p.push(rec);setPending(p);
+ showResult(false);
+ flushPending().then(function(ok){
+  if(ok){S.saved=true;sv();setStatus(true,"✅ Your result has been saved.")}
+  else setStatus(false,"⚠️ Could not save right now. Your result is stored on this phone and will be sent automatically when you are online.")})}
+function showResult(again){
+ show("s-result");$("s-test").hidden=true;
+ var r=S.result,pct=Math.round(r.correct*100/TOTAL);
+ var h='<div class="c"><div class="m">'+esc(nm)+' · '+esc(CONFIG.day)+(r.auto?' · Time is up':'')+'</div>'+
+  '<div class="m" style="margin-top:8px">Your result</div><div id="sc">'+r.correct+' / '+TOTAL+'</div><div class="m">'+pct+'%</div>'+
+  '<div class="stats"><div><b style="color:var(--ac)">'+r.correct+'</b><span class="m">Correct</span></div><div><b style="color:#c0392b">'+r.wrong+'</b><span class="m">Wrong</span></div><div><b>'+r.unanswered+'</b><span class="m">Not answered</span></div></div>'+
+  (again?'<p class="m">You have already submitted this test. Here is your review.</p>':'')+
+  '<div class="st w" id="savest">Saving your result…</div></div>';
+ var cur="",order=S.order;
+ order.forEach(function(qi,i){
+  var x=ALL[qi];
+  if(x.sec!==cur){cur=x.sec;h+='<div class="sec">'+esc(SECTIONS[cur])+'</div>'}
+  var a=S.ans[i],ci=S.perm[i].indexOf(0);
+  h+='<div class="c rv"><div class="b">'+(i+1)+'. '+esc(x.q)+'</div>';
+  for(var j=0;j<4;j++){var cls=(j===ci)?"ok":((j===a)?"no":"");
+   h+='<div class="o '+cls+'">'+String.fromCharCode(65+j)+') '+esc(x.o[S.perm[i][j]])+(j===ci?" ✅":"")+((j===a&&j!==ci)?" ❌ (your answer)":"")+'</div>'}
+  h+='<div class="e"><b>'+(a<0?"Not answered.":(a===ci?"Correct.":"Wrong."))+'</b> Correct answer: <b>'+esc(x.c)+'</b><br>'+esc(x.e)+'</div></div>'});
+ $("s-result").innerHTML=h;
+ if(again){flushPending().then(function(ok){if(S.saved||ok)setStatus(true,"✅ Your result has been saved.");else setStatus(false,"⚠️ Waiting to send your result when you are online.")})}
+ else if(S.saved||getPending().length===0)setStatus(true,"✅ Your result has been saved.")}
+getDB().catch(function(){});flushPending();
+</script></body></html>
