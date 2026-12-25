@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PPSC One Paper – Daily Test</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#1b1f24;--mu:#5d6772;--bd:#d8dee4;--ac:#0b6b4f;--acd:#084f3a;--ok:#e3f5ec;--bad:#fdeaea;--warn:#b45309;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{--bg:#12161a;--card:#1c2228;--tx:#eceff2;--mu:#a2acb7;--bd:#36404a;--ac:#3fbf93;--acd:#2e9c76;--ok:#173a2c;--bad:#442020;--warn:#f0b050}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+.w{max-width:760px;margin:0 auto;padding:14px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:12px 0}
+h1{font-size:21px;margin:0 0 4px}h2{font-size:18px;margin:0 0 8px}
+.m{color:var(--mu);font-size:14px}.b{font-weight:600}
+input[type=text]{width:100%;padding:13px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:16px}
+button,a.btn{display:inline-block;background:var(--ac);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;cursor:pointer;text-decoration:none;font-family:inherit}
+button:hover,a.btn:hover{background:var(--acd)}
+button.s{background:transparent;color:var(--ac);border:1px solid var(--ac)}button.s:hover{background:var(--ok)}
+button:disabled{opacity:.45;cursor:default}
+.err{color:#c0392b;font-size:14px;min-height:20px;margin-top:6px}
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#timer{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}#timer.low{color:#c0392b}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.3px;padding:3px 10px;border-radius:99px;background:var(--ok);color:var(--ac);margin-bottom:8px}
+.q{font-size:18px;font-weight:600;margin:6px 0 12px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--tx);border:2px solid var(--bd);border-radius:12px;padding:13px 14px;margin:9px 0;font-size:16px;line-height:1.4}
+.opt:hover{background:var(--bg)}.opt.sel{border-color:var(--ac);background:var(--ok);font-weight:600}
+.nav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.pal{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:10px}
+.pal button{padding:8px 0;font-size:13px;border-radius:8px;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.pal button.a{background:var(--ok);border-color:var(--ac)}.pal button.cur{outline:2px solid var(--ac)}
+#sc{font-size:44px;font-weight:800;line-height:1.1}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.stats div{flex:1;min-width:90px;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}
+.stats b{display:block;font-size:22px}
+.rv .o{padding:8px 12px;border:1px solid var(--bd);border-radius:10px;margin:6px 0;font-size:15px}
+.rv .o.ok{background:var(--ok);border-color:var(--ac)}.rv .o.no{background:var(--bad);border-color:#c0392b}
+.rv .e{font-size:14px;color:var(--mu);margin-top:6px}
+.sec{font-weight:700;color:var(--ac);margin:18px 0 4px}
+.st{font-size:14px;margin-top:8px}.st.ok{color:var(--ac)}.st.w{color:var(--warn)}
+@media (max-width:520px){.pal{grid-template-columns:repeat(6,1fr)}.q{font-size:17px}}
+</style></head><body><div class="w">
+
+<div class="c" id="hdr"><h1>PPSC One Paper – Daily Test</h1>
+<div class="b" id="dayline"></div><div class="m" id="detail"></div></div>
+
+<div class="c" id="s-name">
+ <h2>Enter your full name</h2>
+ <input type="text" id="nm" placeholder="Your full name" autocomplete="name" maxlength="60">
+ <div class="err" id="er"></div>
+ <p class="m">60 MCQs · 20 Wren &amp; Martin + 20 One-Liner + 20 IBES Islamic Studies · 60 minutes · Only 1 attempt. If you leave by mistake, enter the same name to continue.</p>
+ <button id="go">Start Test</button>
+</div>
+
+<div id="s-test" hidden>
+ <div class="bar"><div><span class="b" id="prog"></span><div class="m" id="answered"></div></div><div id="timer">60:00</div></div>
+ <div class="c" id="qcard"></div>
+ <div class="nav"><button class="s" id="prev">← Previous</button><button class="s" id="pal">Question list</button><button id="next">Next →</button></div>
+ <div class="c" id="palbox" hidden><div class="m">Tap a number to jump. Green = answered.</div><div class="pal" id="palgrid"></div></div>
+ <div class="c" style="text-align:center"><button id="finish" style="background:#b42318">Finish Test</button></div>
+</div>
+
+<div id="s-result" hidden></div>
+
+<div class="c m" id="note"><b>Note:</b> To join the Preparation WhatsApp Group, contact Abdul Qayoom on WhatsApp: <b>0304-2426104</b>. A new test is posted daily.
+<div style="margin-top:12px"><a class="btn" href="https://chat.whatsapp.com/F0wndTBZljPIiZBIMJ2VIA?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener">Join WhatsApp Group</a></div></div>
+</div>
+
+<script>
+/* ========= DAILY SETTINGS (change these every day) ========= */
+var CONFIG={
+ day:"Test No. 21",
+ date:"25 December 2026",
+ subjectShort:"Wren & Martin book, One-Liner file and IBES Islamic Studies book",
+ subjectDetail:"Wren & Martin Ch. 25 · One-Liner pages 47–50 · IBES Islamic Studies Q1401–1661",
+ minutes:60
+};
+var FIREBASE_CONFIG={
+ apiKey:"AIzaSyD9Ovd8WwuFnWacLywxqHKeJFLrOvxkfcE",
+ authDomain:"ppsc-test-preparation-d541e.firebaseapp.com",
+ projectId:"ppsc-test-preparation-d541e",
+ storageBucket:"ppsc-test-preparation-d541e.firebasestorage.app",
+ messagingSenderId:"422632141731",
+ appId:"1:422632141731:web:d7c178521b02ca0a8ba016"
+};
+var COLLECTION="test_results",PENDING_KEY="ppsc_pending_results";
+/* ========= QUESTIONS: section | question | correct | wrong | wrong | wrong | explanation ========= */
+var RAW=`WM|“He drinks tea every morning.” The Simple Present Tense is used here to express:|A habitual action|A general truth|An action going on now|A future arrangement|Habitual actions are expressed in the Simple Present. (Wren & Martin § 217)
+WM|“The sun rises in the east.” The Simple Present Tense is used to express:|A general truth|A habitual action|A temporary action|A completed action|General truths are expressed in the Simple Present. (§ 217)
+WM|“Here comes the bus!” The Simple Present is used in exclamatory sentences beginning with ‘here’ and ‘there’ to express:|What is actually taking place in the present|A past habit|A future arrangement|A general truth|§ 217 (3).
+WM|“The train leaves at 5.20.” The Simple Present is used to express:|A future event that is part of a fixed timetable|A general truth|A past habit|An action going on now|§ 217 (5).
+WM|“She is singing (now).” The Present Continuous is used for:|An action going on at the time of speaking|A habitual action|A completed action|A past habit|§ 219 (1).
+WM|“My uncle is arriving tomorrow.” The Present Continuous is used for:|An action already arranged for the near future|A general truth|A habitual action|A completed action|§ 219 (3).
+WM|Which verb is NOT normally used in the continuous form?|know|run|write|play|Verbs of thinking (know, think, believe) are not normally used in the continuous form. (§ 221)
+WM|Choose the correct sentence.|These grapes taste sour.|These grapes are tasting sour.|These grapes were tasting sour.|These grapes have tasting sour.|Verbs of perception/taste are not used in continuous form. (§ 221)
+WM|Choose the correct sentence.|He has a cellular phone.|He is having a cellular phone.|He was having a cellular phone.|He has had a cellular phone now.|‘Have’ meaning ‘possess’ is not used in the continuous form. (§ 221)
+WM|“He has just gone out.” The Present Perfect is used here to indicate:|A completed activity in the immediate past|A past habit|A future event|A permanent state|§ 222 (1): used with ‘just’.
+WM|Choose the correct sentence.|He went to Kolkata yesterday.|He has gone to Kolkata yesterday.|He had gone to Kolkata yesterday.|He is going to Kolkata yesterday.|The Present Perfect is never used with adverbs of past time. (§ 223)
+WM|“He has been sleeping for five hours (and is still sleeping).” The tense is:|Present Perfect Continuous|Present Perfect|Past Continuous|Present Continuous|It shows an action that began in the past and is still continuing. (§ 224)
+WM|“The steamer sailed yesterday.” The tense is:|Simple Past|Past Continuous|Past Perfect|Present Perfect|The Simple Past indicates an action completed in the past, often with an adverb of past time. (§ 226)
+WM|“The light went out while I was reading.” This sentence uses:|Simple Past and Past Continuous together|Past Perfect and Simple Past|Present Perfect and Simple Past|Two Simple Past tenses|A new action happens in the middle of a longer action. (§ 229)
+WM|“When I reached the station the train had started.” ‘Had started’ is used to show:|The earlier of two past actions|A habit in the past|A future event|A present state|The Past Perfect shows which action happened earlier. (§ 232)
+WM|The earth ______ round the sun.|moves|moved|has moved|is moving|A general truth takes the Simple Present. (Ex. 46)
+WM|It started to rain while we ______ tennis.|were playing|are playing|had played|have played|The Past Continuous shows the longer action in progress. (Ex. 46)
+WM|He ______ here for the last five years.|has been working|worked|is working|works|‘For the last five years’ needs the Present Perfect Continuous. (Ex. 46)
+WM|It ______ since early morning.|has been raining|rained|is raining|rains|‘Since’ with a continuing action takes the Present Perfect Continuous. (Ex. 47)
+WM|The town ______ its appearance completely since 1980.|has changed|changed|is changing|had changed|‘Since 1980’ takes the Present Perfect. (Ex. 47)
+OL|Analogy: COLLAGE : IMAGES :: MEDLEY : ?|Songs|Colours|Words|Stones|A collage is made of images; a medley is made of songs. (One-Liner Q971)
+OL|Analogy: LION : ROAR :: SNAKE : ?|Hiss|Bark|Howl|Neigh|A lion roars; a snake hisses. (One-Liner Q973)
+OL|The antonym of SCENT is:|Stench|Aroma|Perfume|Fragrance|Scent = pleasant smell; stench = bad smell. (One-Liner Q976)
+OL|The antonym of STALE is:|Fresh|Old|Dry|Dull|Stale = no longer fresh. (One-Liner Q979)
+OL|The antonym of CALAMITY is:|Blessing|Disaster|Misfortune|Tragedy|Calamity = a great misfortune; blessing is the opposite. (One-Liner Q980)
+OL|The synonym of EDUCE is:|Elicit|Hide|Conceal|Suppress|Educe = to bring out or develop. (One-Liner Q985)
+OL|The synonym of INVEIGLE is:|Cajole|Frighten|Reject|Forgive|Inveigle = to persuade by flattery. (One-Liner Q987)
+OL|The synonym of GALVANIZE is:|Stimulate|Discourage|Rust|Delay|Galvanize = to shock or excite into action. (One-Liner Q990)
+OL|Complete the proverb: A new broom ______.|sweeps clean|breaks easily|is costly|wears out|A new broom sweeps clean = a newcomer works hard at first. (One-Liner Q1003)
+OL|The offense of marrying someone while already married to another person is known as:|Bigamy|Monogamy|Polygamy|Adultery|Bigamy = marrying while still legally married. (One-Liner Q1007)
+OL|A person who is wealthy and has a high status is called:|Nabob|Pauper|Beggar|Servant|A nabob is a very rich and powerful person. (One-Liner Q1010)
+OL|An attack on the reputation or integrity of someone or something is called:|Aspersion|Compliment|Praise|Appreciation|Aspersion = a false or damaging remark. (One-Liner Q1012)
+OL|‘A month of Sundays’ means:|An extremely long time|A very short time|A holiday|A weekly event|It means an indefinitely long period. (One-Liner Q1013)
+OL|A person who knows everything is called:|Omniscient|Omnipotent|Omnivorous|Omnipresent|Omniscient = all-knowing. (One-Liner Q1014)
+OL|The business of making fashionable and expensive dresses is termed as:|Haute Couture|Haute Cuisine|Prêt-à-porter|Tailoring|Haute couture = high-fashion clothing. (One-Liner Q1015)
+OL|The teacher turned ______ his request.|down|up|on|in|‘Turn down’ = reject. (One-Liner Q1028)
+OL|He is so ______ of his own idea that he will not entertain any suggestion from others.|enamoured|embarrassed|enraged|envious|‘Enamoured of’ = very fond of. (One-Liner Q1029)
+OL|Change into indirect speech: He said to me, “Will you help me?”|He asked me whether I would help him.|He said to me that I will help him.|He asked me that would I help him.|He told me whether I will help him.|A ‘yes/no’ question is reported with ‘asked … whether’. (One-Liner Q1036)
+OL|Change the narration: The old lady said to her son, “Is it not your duty to help me in my old age?”|The old lady asked her son if it was not his duty to help her in her old age.|The old lady told her son that it is not his duty to help her.|The old lady asked her son that was it not his duty.|The old lady said her son it was not his duty.|Question → ‘asked … if’, with the pronouns and tense changed. (One-Liner Q1054)
+OL|The study of coins in research methodology is called:|Numismatics|Philately|Cartography|Archaeology|Numismatics = the study of coins. (One-Liner Q1063)
+IB|Who wrote “Al Fouz ul Kabeer”?|Shah Wali Ullah|Dr. Israr Ahmad|Ibn Taymiyya|None of these|Al-Fauz al-Kabir is a work of Shah Waliullah on the principles of Quranic exegesis. (IBES Q1405)
+IB|Who translated the Holy Quran into Persian?|Shah Wali Ullah|Sheikh Abdul Qadir Jillani|Hazrat Majdad Alif Sani|None of these|Shah Waliullah translated it into Persian. (IBES Q1406)
+IB|The real name of Ibn Taymiyyah is:|Taqi-ud-din|Zaki-ud-din|Naqi-ud-din|None of these|His full name was Taqi al-Din Ahmad ibn Taymiyyah. (IBES Q1412)
+IB|In which year was Rabia Basri born?|95 A.H|90 A.H|85 A.H|None of these|Rabia Basri was born around 95 A.H. (IBES Q1413)
+IB|Which Sufi silsila introduced Qawwali?|Chishtia|Qadariya|Naqshbandia|Suhrawardia|Qawwali developed in the Chishti order. (IBES Q1428)
+IB|Baba Fareed-Ud-Deen belongs to which Sufi Silsila?|Chishti|Naqshbandi|Qadiri|Suhrawardi|Baba Farid Ganjshakar was a Chishti saint. (IBES Q1429)
+IB|The first Sufi book “Kashaf-ul-Mahjub” was written by:|Data Gunj Buksh|Mehmood Naqashbandi|Moinudin Chisti|Maulana Shibli Nomani|Hazrat Ali Hajveri (Data Ganj Bakhsh) wrote it. (IBES Q1431)
+IB|Hazrat Usman Ali Hajveri (RA) was a Sufi saint of:|Punjab|Sindh|KPK|Baluchistan|He is buried in Lahore, Punjab. (IBES Q1432)
+IB|Which Surah of the Holy Quran has the promise of Allah to protect the Holy Quran?|Surah Al-Hijr|Surah Al-Anfal|Surah Al-Maida|Surah Al-Baqarah|“We have sent down the Dhikr and We will protect it” (15:9). (IBES Q1440)
+IB|The Holy Quran was completely revealed in how many years?|22 yrs 5 mo 14 days|19 yrs 14 days|20 yrs 3 mo 14 days|21 yrs 4 mo 14 days|The revelation lasted about 23 years, per the book's key 22 years 5 months 14 days. (IBES Q1441)
+IB|What is the meaning of the word “Quran”?|That which is to be recited|That which is beautiful|That which is the greatest|That which is pure|Quran = the recitation. (IBES Q1444)
+IB|The first revealed verses of the Quran are the first five verses of which Surah?|Al-Alaq|Al-Ghashiyah|Al-Qadar|At-Tin|“Iqra bismi Rabbik…” are the first five verses of Surah Al-Alaq. (IBES Q1448)
+IB|How many Surahs are Makki and how many are Madani?|Makki 86, Madni 28|Makki 84, Madni 30|Makki 80, Madni 34|Makki 94, Madni 20|The book gives 86 Makki and 28 Madani Surahs. (IBES Q1449)
+IB|What is the correct number of verses (Ayat) in the Holy Quran?|6236 / 6666|6000 / 6666|6230 / 6666|6666 / 6666|The Quran has 6236 verses (6666 in the traditional count). (IBES Q1457)
+IB|How many total stages (Manzil) are there in the Holy Quran?|7|3|10|None of these|The Quran is divided into seven manzils. (IBES Q1458)
+IB|How many Surahs of the Holy Quran start with broken letters (Huroof Muqatta'at)?|29|26|27|28|29 Surahs begin with these letters. (IBES Q1464)
+IB|How many Surahs start with Bismillah in the Holy Quran?|113|111|114|115|Surah At-Tawbah does not begin with Bismillah, so 113 of 114 do. (IBES Q1467)
+IB|How many verses are in Surah Fatiha?|Seven|Three|Five|Nine|Surah Al-Fatiha has seven verses. (IBES Q1475)
+IB|Which Surah is called “Umm-ul-Kitab”?|Surah-e-Fateha|Surah-e-Baqrah|Surah-e-Qalam|Surah-e-Yaseen|Al-Fatiha is called Umm-ul-Kitab (Mother of the Book). (IBES Q1478)
+IB|Which is the longest Surah of Al-Quran?|Surah Al Baqarah|Surah Al Imran|Surah Falak|None of these|Surah Al-Baqarah has 286 verses. (IBES Q1484)`;
+var SECTIONS={WM:"Wren & Martin",OL:"One-Liner",IB:"IBES Islamic Studies"};
+var ALL=RAW.split("\n").map(function(l){var p=l.split("|");return{sec:p[0],q:p[1],c:p[2],o:[p[2],p[3],p[4],p[5]],e:p[6]}});
+var TOTAL=ALL.length,DB=null,S=null,nm="",timerId=null;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function show(id){["s-name","s-test","s-result"].forEach(function(x){$(x).hidden=(x!==id)});window.scrollTo(0,0)}
+function key(){return "ppsc_"+CONFIG.day.toLowerCase().replace(/\s+/g,"")+"_"+nm.toLowerCase().replace(/\s+/g," ")}
+function ld(){try{return JSON.parse(localStorage.getItem(key()))}catch(e){return null}}
+function sv(){try{localStorage.setItem(key(),JSON.stringify(S))}catch(e){}}
+$("dayline").textContent=CONFIG.day+" - "+CONFIG.subjectShort;
+$("detail").textContent=CONFIG.subjectDetail+" · "+CONFIG.date;
+document.title="PPSC One Paper – "+CONFIG.day;
+
+/* ---------- Firebase helpers ---------- */
+function loadScript(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function getDB(){
+ if(DB)return Promise.resolve(DB);
+ var ready=(window.firebase&&firebase.firestore)?Promise.resolve():
+  loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js").then(function(){return loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js")});
+ return ready.then(function(){if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();return DB})}
+function getPending(){try{return JSON.parse(localStorage.getItem(PENDING_KEY))||[]}catch(e){return[]}}
+function setPending(a){try{localStorage.setItem(PENDING_KEY,JSON.stringify(a))}catch(e){}}
+function setStatus(ok,msg){var e=$("savest");if(e){e.className="st "+(ok?"ok":"w");e.textContent=msg}}
+function flushPending(){
+ var q=getPending();if(!q.length)return Promise.resolve(true);
+ return getDB().then(function(db){
+  var chain=Promise.resolve();
+  q.forEach(function(r){chain=chain.then(function(){
+   var d={studentName:r.studentName,testDay:r.testDay,testSubject:r.testSubject,totalMarks:r.totalMarks,correct:r.correct,wrong:r.wrong,unanswered:r.unanswered,
+    timestamp:(Date.now()-new Date(r.iso).getTime()<300000)?firebase.firestore.FieldValue.serverTimestamp():firebase.firestore.Timestamp.fromDate(new Date(r.iso))};
+   return db.collection(COLLECTION).add(d).then(function(){var p=getPending().filter(function(x){return x.id!==r.id});setPending(p)})})});
+  return chain}).then(function(){return true},function(){return false})}
+window.addEventListener("online",function(){flushPending().then(function(ok){if(ok&&S&&S.done&&getPending().length===0)setStatus(true,"✅ Your result has been saved.")})});
+
+/* ---------- start / resume ---------- */
+$("go").onclick=function(){
+ nm=$("nm").value.trim().replace(/\s+/g," ");
+ if(nm.length<3){$("er").textContent="Please enter your full name.";return}
+ $("er").textContent="";
+ var d=ld();
+ if(d&&d.order){S=d;if(S.name)nm=S.name;
+  if(S.done){showResult(true);return}
+  if(timeLeft()<=0){finish(true);return}
+  startTest(true);return}
+ $("go").disabled=true;$("er").textContent="Checking…";
+ checkDuplicate().then(function(prev){
+  $("go").disabled=false;
+  if(prev){$("er").textContent="You have already attempted this test ("+CONFIG.day+"). Your score: "+prev.totalMarks+"/"+TOTAL+". Only 1 attempt is allowed.";return}
+  $("er").textContent="";newTest()})};
+function checkDuplicate(){
+ var t=new Promise(function(res){setTimeout(function(){res(null)},4000)});
+ var q=getDB().then(function(db){return db.collection(COLLECTION).where("studentName","==",nm).where("testDay","==",CONFIG.day).limit(1).get()})
+  .then(function(snap){return snap.empty?null:snap.docs[0].data()},function(){return null});
+ return Promise.race([q,t])}
+function newTest(){
+ var idx={WM:[],OL:[],IB:[]};ALL.forEach(function(x,i){idx[x.sec].push(i)});
+ var order=sh(idx.WM).concat(sh(idx.OL),sh(idx.IB));
+ S={name:nm,order:order,perm:order.map(function(){return sh([0,1,2,3])}),ans:order.map(function(){return -1}),idx:0,start:Date.now(),done:false,result:null,saved:false};
+ sv();startTest(false)}
+function timeLeft(){return CONFIG.minutes*60-Math.floor((Date.now()-S.start)/1000)}
+function startTest(resumed){
+ show("s-test");render();tick();clearInterval(timerId);timerId=setInterval(tick,1000);
+ window.onbeforeunload=function(e){if(S&&!S.done){e.preventDefault();e.returnValue="";return ""}}}
+function tick(){
+ var t=timeLeft();if(t<=0){clearInterval(timerId);$("timer").textContent="00:00";finish(true);return}
+ var m=Math.floor(t/60),s=t%60;$("timer").textContent=(m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+ $("timer").className=t<=300?"low":""}
+
+/* ---------- question screen ---------- */
+function render(){
+ var i=S.idx,x=ALL[S.order[i]];
+ $("prog").textContent="Question "+(i+1)+" of "+TOTAL;
+ var an=S.ans.filter(function(a){return a>=0}).length;$("answered").textContent="Answered "+an+" / "+TOTAL;
+ var h='<span class="tag">'+esc(SECTIONS[x.sec])+'</span><div class="q">'+(i+1)+'. '+esc(x.q)+'</div>';
+ for(var j=0;j<4;j++)h+='<button class="opt'+(S.ans[i]===j?' sel':'')+'" data-j="'+j+'">'+String.fromCharCode(65+j)+') '+esc(x.o[S.perm[i][j]])+'</button>';
+ $("qcard").innerHTML=h;
+ var bs=$("qcard").querySelectorAll(".opt");for(var k=0;k<bs.length;k++)bs[k].onclick=function(){pick(+this.getAttribute("data-j"))};
+ $("prev").disabled=(i===0);$("next").disabled=(i===TOTAL-1);
+ var g="";for(var n=0;n<TOTAL;n++)g+='<button data-n="'+n+'" class="'+(S.ans[n]>=0?'a':'')+(n===i?' cur':'')+'">'+(n+1)+'</button>';
+ $("palgrid").innerHTML=g;var ps=$("palgrid").querySelectorAll("button");for(var p=0;p<ps.length;p++)ps[p].onclick=function(){S.idx=+this.getAttribute("data-n");sv();render();window.scrollTo(0,0)}}
+function pick(j){S.ans[S.idx]=j;sv();render()}
+$("prev").onclick=function(){if(S.idx>0){S.idx--;sv();render();window.scrollTo(0,0)}};
+$("next").onclick=function(){if(S.idx<TOTAL-1){S.idx++;sv();render();window.scrollTo(0,0)}};
+$("pal").onclick=function(){$("palbox").hidden=!$("palbox").hidden};
+$("finish").onclick=function(){
+ var un=S.ans.filter(function(a){return a<0}).length;
+ if(confirm(un?("You have "+un+" unanswered question(s). Finish the test now?"):"Finish the test now?"))finish(false)};
+
+/* ---------- finish & result ---------- */
+function finish(auto){
+ if(S.done){showResult(false);return}
+ clearInterval(timerId);
+ var c=0,un=0;
+ S.order.forEach(function(q,i){var a=S.ans[i];if(a<0)un++;else if(S.perm[i][a]===0)c++});
+ S.done=true;S.result={correct:c,wrong:TOTAL-c,unanswered:un,total:c,iso:new Date().toISOString(),auto:!!auto};
+ sv();window.onbeforeunload=null;
+ var rec={id:String(Date.now())+Math.random().toString(36).slice(2,7),studentName:nm,testDay:CONFIG.day,
+  testSubject:CONFIG.day+" - "+CONFIG.subjectDetail,totalMarks:c,correct:c,wrong:TOTAL-c,unanswered:un,iso:S.result.iso};
+ var p=getPending();p.push(rec);setPending(p);
+ showResult(false);
+ flushPending().then(function(ok){
+  if(ok){S.saved=true;sv();setStatus(true,"✅ Your result has been saved.")}
+  else setStatus(false,"⚠️ Could not save right now. Your result is stored on this phone and will be sent automatically when you are online.")})}
+function showResult(again){
+ show("s-result");$("s-test").hidden=true;
+ var r=S.result,pct=Math.round(r.correct*100/TOTAL);
+ var h='<div class="c"><div class="m">'+esc(nm)+' · '+esc(CONFIG.day)+(r.auto?' · Time is up':'')+'</div>'+
+  '<div class="m" style="margin-top:8px">Your result</div><div id="sc">'+r.correct+' / '+TOTAL+'</div><div class="m">'+pct+'%</div>'+
+  '<div class="stats"><div><b style="color:var(--ac)">'+r.correct+'</b><span class="m">Correct</span></div><div><b style="color:#c0392b">'+r.wrong+'</b><span class="m">Wrong</span></div><div><b>'+r.unanswered+'</b><span class="m">Not answered</span></div></div>'+
+  (again?'<p class="m">You have already submitted this test. Here is your review.</p>':'')+
+  '<div class="st w" id="savest">Saving your result…</div></div>';
+ var cur="",order=S.order;
+ order.forEach(function(qi,i){
+  var x=ALL[qi];
+  if(x.sec!==cur){cur=x.sec;h+='<div class="sec">'+esc(SECTIONS[cur])+'</div>'}
+  var a=S.ans[i],ci=S.perm[i].indexOf(0);
+  h+='<div class="c rv"><div class="b">'+(i+1)+'. '+esc(x.q)+'</div>';
+  for(var j=0;j<4;j++){var cls=(j===ci)?"ok":((j===a)?"no":"");
+   h+='<div class="o '+cls+'">'+String.fromCharCode(65+j)+') '+esc(x.o[S.perm[i][j]])+(j===ci?" ✅":"")+((j===a&&j!==ci)?" ❌ (your answer)":"")+'</div>'}
+  h+='<div class="e"><b>'+(a<0?"Not answered.":(a===ci?"Correct.":"Wrong."))+'</b> Correct answer: <b>'+esc(x.c)+'</b><br>'+esc(x.e)+'</div></div>'});
+ $("s-result").innerHTML=h;
+ if(again){flushPending().then(function(ok){if(S.saved||ok)setStatus(true,"✅ Your result has been saved.");else setStatus(false,"⚠️ Waiting to send your result when you are online.")})}
+ else if(S.saved||getPending().length===0)setStatus(true,"✅ Your result has been saved.")}
+getDB().catch(function(){});flushPending();
+</script></body></html>
