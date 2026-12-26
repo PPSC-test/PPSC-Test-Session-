@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PPSC One Paper – Daily Test</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#1b1f24;--mu:#5d6772;--bd:#d8dee4;--ac:#0b6b4f;--acd:#084f3a;--ok:#e3f5ec;--bad:#fdeaea;--warn:#b45309;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{--bg:#12161a;--card:#1c2228;--tx:#eceff2;--mu:#a2acb7;--bd:#36404a;--ac:#3fbf93;--acd:#2e9c76;--ok:#173a2c;--bad:#442020;--warn:#f0b050}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+.w{max-width:760px;margin:0 auto;padding:14px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:12px 0}
+h1{font-size:21px;margin:0 0 4px}h2{font-size:18px;margin:0 0 8px}
+.m{color:var(--mu);font-size:14px}.b{font-weight:600}
+input[type=text]{width:100%;padding:13px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:16px}
+button,a.btn{display:inline-block;background:var(--ac);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;cursor:pointer;text-decoration:none;font-family:inherit}
+button:hover,a.btn:hover{background:var(--acd)}
+button.s{background:transparent;color:var(--ac);border:1px solid var(--ac)}button.s:hover{background:var(--ok)}
+button:disabled{opacity:.45;cursor:default}
+.err{color:#c0392b;font-size:14px;min-height:20px;margin-top:6px}
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#timer{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}#timer.low{color:#c0392b}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.3px;padding:3px 10px;border-radius:99px;background:var(--ok);color:var(--ac);margin-bottom:8px}
+.q{font-size:18px;font-weight:600;margin:6px 0 12px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--tx);border:2px solid var(--bd);border-radius:12px;padding:13px 14px;margin:9px 0;font-size:16px;line-height:1.4}
+.opt:hover{background:var(--bg)}.opt.sel{border-color:var(--ac);background:var(--ok);font-weight:600}
+.nav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.pal{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:10px}
+.pal button{padding:8px 0;font-size:13px;border-radius:8px;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.pal button.a{background:var(--ok);border-color:var(--ac)}.pal button.cur{outline:2px solid var(--ac)}
+#sc{font-size:44px;font-weight:800;line-height:1.1}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.stats div{flex:1;min-width:90px;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}
+.stats b{display:block;font-size:22px}
+.rv .o{padding:8px 12px;border:1px solid var(--bd);border-radius:10px;margin:6px 0;font-size:15px}
+.rv .o.ok{background:var(--ok);border-color:var(--ac)}.rv .o.no{background:var(--bad);border-color:#c0392b}
+.rv .e{font-size:14px;color:var(--mu);margin-top:6px}
+.sec{font-weight:700;color:var(--ac);margin:18px 0 4px}
+.st{font-size:14px;margin-top:8px}.st.ok{color:var(--ac)}.st.w{color:var(--warn)}
+@media (max-width:520px){.pal{grid-template-columns:repeat(6,1fr)}.q{font-size:17px}}
+</style></head><body><div class="w">
+
+<div class="c" id="hdr"><h1>PPSC One Paper – Daily Test</h1>
+<div class="b" id="dayline"></div><div class="m" id="detail"></div></div>
+
+<div class="c" id="s-name">
+ <h2>Enter your full name</h2>
+ <input type="text" id="nm" placeholder="Your full name" autocomplete="name" maxlength="60">
+ <div class="err" id="er"></div>
+ <p class="m">70 MCQs · 20 Wren &amp; Martin + 20 One-Liner + 20 IBES GK + 10 Islamic Studies practice · 70 minutes · Only 1 attempt. If you leave by mistake, enter the same name to continue.</p>
+ <button id="go">Start Test</button>
+</div>
+
+<div id="s-test" hidden>
+ <div class="bar"><div><span class="b" id="prog"></span><div class="m" id="answered"></div></div><div id="timer">60:00</div></div>
+ <div class="c" id="qcard"></div>
+ <div class="nav"><button class="s" id="prev">← Previous</button><button class="s" id="pal">Question list</button><button id="next">Next →</button></div>
+ <div class="c" id="palbox" hidden><div class="m">Tap a number to jump. Green = answered.</div><div class="pal" id="palgrid"></div></div>
+ <div class="c" style="text-align:center"><button id="finish" style="background:#b42318">Finish Test</button></div>
+</div>
+
+<div id="s-result" hidden></div>
+
+<div class="c m" id="note"><b>Note:</b> To join the Preparation WhatsApp Group, contact Abdul Qayoom on WhatsApp: <b>0304-2426104</b>. A new test is posted daily.
+<div style="margin-top:12px"><a class="btn" href="https://chat.whatsapp.com/F0wndTBZljPIiZBIMJ2VIA?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener">Join WhatsApp Group</a></div></div>
+</div>
+
+<script>
+/* ========= DAILY SETTINGS (change these every day) ========= */
+var CONFIG={
+ day:"Test No. 22",
+ date:"26 December 2026",
+ subjectShort:"Wren & Martin book, One-Liner file, IBES GK book and IBES Islamic Studies (practice)",
+ subjectDetail:"Wren & Martin Ch. 26 · One-Liner pages 51–53 · IBES GK Q1–200 · IBES Islamic Studies practice (10 mixed)",
+ minutes:70
+};
+var FIREBASE_CONFIG={
+ apiKey:"AIzaSyD9Ovd8WwuFnWacLywxqHKeJFLrOvxkfcE",
+ authDomain:"ppsc-test-preparation-d541e.firebaseapp.com",
+ projectId:"ppsc-test-preparation-d541e",
+ storageBucket:"ppsc-test-preparation-d541e.firebasestorage.app",
+ messagingSenderId:"422632141731",
+ appId:"1:422632141731:web:d7c178521b02ca0a8ba016"
+};
+var COLLECTION="test_results",PENDING_KEY="ppsc_pending_results";
+/* ========= QUESTIONS: section | question | correct | wrong | wrong | wrong | explanation ========= */
+var RAW=`WM|The plane ______ at 3.30. (official timetable)|arrives|will arrive|is arriving|has arrived|The Simple Present is used for official programmes and timetables. (Wren & Martin § 242, Ex. 48)
+WM|I will phone you when he ______ back.|comes|will come|is coming|came|The Simple Present is used for future time in clauses with when, if, unless, etc. (§ 243)
+WM|When I get home, my dog ______ at the gate waiting for me.|will be sitting|sits|will sit|is sitting|The Future Continuous talks about actions in progress at a future time. (§ 245)
+WM|I ______ the Joshis this evening. (an arranged plan)|am visiting|visit|will visit|have visited|The Present Continuous is used for personal arrangements in the future. (§ 244)
+WM|Look at those black clouds. It ______.|is going to rain|will rain|rains|is raining|‘Going to’ is used when something in the present shows what is likely. (§ 239)
+WM|The train ______ before we reach the station.|will have arrived|arrives|will arrive|has arrived|The Future Perfect shows an action completed before a future time. (§ 248)
+WM|Perhaps we ______ Mahabaleshwar next month.|will visit|visit|are visiting|have visited|‘Perhaps’ suggests uncertainty, so simple future ‘will’ is used. (§ 237)
+WM|Unless we ______ now we can't be on time.|start|will start|are starting|started|After ‘unless’ the Simple Present is used. (§ 243)
+WM|The next term ______ on 16th November.|begins|is beginning|will begin|has begun|Official calendars use the Simple Present. (§ 242)
+WM|Oh dear! I ______.|am going to sneeze|will sneeze|sneeze|am sneezing|‘Going to’ is used when the cause is in the present (a sign that it will happen). (§ 239)
+WM|By 2005, computers ______ many of the jobs that people do today.|will have taken over|will be taking over|take over|took over|The Future Perfect is used for completion by a certain future time. (§ 248)
+WM|I'm sure she ______ the exam.|will pass|passes|is passing|is going to pass|‘I'm sure’ expresses a prediction with ‘will’. (§ 237)
+WM|Help! I ______ fall.|am going to|will|shall|would|‘Going to’ suits an event about to happen. (§ 239)
+WM|She has bought some cloth; she ______ herself a blouse.|is going to make|will make|makes|is making|‘Going to’ expresses a plan or intention already made. (§ 238)
+WM|Hurry up! The programme ______.|is about to start|will start|starts|has started|‘Be about to’ = on the point of happening. (§ 241)
+WM|This book is not long. I ______ it by lunch time.|will have read|will be reading|read|am reading|‘By lunch time’ needs the Future Perfect. (Ex. 48)
+WM|I won't go out if it ______.|rains|will rain|is raining|would rain|After ‘if’ the Simple Present is used for the future. (§ 243)
+WM|“The Prime Minister is to visit America next month.” ‘Is to visit’ is used for:|Official plans and arrangements|A sudden decision|A general truth|A past habit|‘Be to + base form’ talks about official plans. (§ 247)
+WM|“By next March we shall have been living here for four years.” This is the:|Future Perfect Continuous Tense|Future Perfect Tense|Future Continuous Tense|Simple Future Tense|shall have been + -ing = Future Perfect Continuous. (§ 249)
+WM|“He will be meeting us next week.” This is the:|Future Continuous Tense|Future Perfect Tense|Simple Future Tense|Present Continuous Tense|It talks about a planned future action. (§ 246)
+OL|It is ______ you and me.|between|among|with|from|‘Between’ is used for two persons. (One-Liner Q1076)
+OL|After lunch let's go out for a coffee. Here ‘After’ is a:|preposition|conjunction|adverb|noun|‘After’ is followed by the noun ‘lunch’. (One-Liner Q1081)
+OL|Change into the passive voice: “I saw him leaving the house.”|He was seen leaving the house by me.|He is seen leaving the house by me.|He had been seen leaving the house by me.|The house was seen leaving by him.|Simple past passive: was + V3. (One-Liner Q1084)
+OL|It is fifteen years since I ______ him.|saw|have seen|see|had seen|‘Since’ with an event in the past takes the Simple Past. (One-Liner Q1085)
+OL|Blow ______ the lamp when you go to bed.|out|off|away|down|‘Blow out’ = extinguish. (One-Liner Q1086)
+OL|He said, “Sit down Ali.” Indirect speech:|He asked Ali to sit down.|He said Ali sit down.|He told that Ali sits down.|He asked Ali that sit down.|A request or order is reported with ‘asked/told … to’. (One-Liner Q1089)
+OL|The antonym of DOCILE is:|Unyielding|Obedient|Gentle|Meek|Docile = easily managed; unyielding is the opposite. (One-Liner Q1094)
+OL|The synonym of MORIBUND is:|Dying|Healthy|Active|Strong|Moribund = at the point of death. (One-Liner Q1097)
+OL|He parted ______ his parents in tears.|from|with|to|at|‘Part from’ a person. (One-Liner Q1099)
+OL|“Justice delayed is justice denied.” ‘Justice’ is a:|noun|verb|adjective|adverb|It names an abstract idea. (One-Liner Q1103)
+OL|She came later than ______.|I|me|my|myself|‘Than I (came)’ is the formal correct form. (One-Liner Q1105)
+OL|He said to me, “Keep quiet.” Indirect speech:|He ordered me to keep quiet.|He said me to keep quiet.|He told me that keep quiet.|He ordered that I keep quiet.|A command is reported with ‘ordered … to’. (One-Liner Q1113)
+OL|The dog sprang ______ him.|upon|at|from|by|‘Spring upon’ = jump at suddenly. (One-Liner Q1114)
+OL|“I think the later part of the movie was interesting.” ‘Later’ is a(n):|adjective|adverb|noun|verb|It qualifies the noun ‘part’. (One-Liner Q1119)
+OL|The cat ______ by a bus.|was run over|ran over|has run over|is run over|The cat received the action, so the passive is needed. (One-Liner Q1121)
+OL|My friend is a couch potato. The idiom ‘couch potato’ means:|A lazy person|A farmer|A greedy person|A hardworking person|A couch potato spends much time sitting around. (One-Liner Q1122)
+OL|She ______ in Faisalabad since 1955.|has been living|lives|lived|is living|‘Since 1955’ takes the Present Perfect Continuous. (One-Liner Q1126)
+OL|Change narration: Ali asked, “How long will it take to travel from Germany to South Africa?”|Ali asked how long it would take to travel from Germany to South Africa.|Ali asked how long will it take to travel from Germany to South Africa.|Ali asked how long would it take to travel from Germany to South Africa.|Ali said how long it will take.|Question words keep normal statement order; will → would. (One-Liner Q1128)
+OL|I have not seen you ______ Monday.|since|for|from|by|‘Since’ is used with a point in time. (One-Liner Q1131)
+OL|‘To give the cold shoulder’ means:|To ignore|To welcome|To feel cold|To hug|It means to treat someone coldly or ignore them. (One-Liner Q1136)
+IB|What does “Big History” refer to?|History from Big Bang till present|History of powerful people|History of the great events|History of all humanity|Big History covers all time from the Big Bang to the present. (IBES GK Q1)
+IB|Homo Erectus early human beings were found in:|Java|Siberia|Norway|Jerusalem|Fossils of Homo erectus were found in Java. (IBES GK Q8)
+IB|What was the first metal discovered by humans?|Copper|Iron|Bronze|Gold|Copper was the first metal to be used. (IBES GK Q10)
+IB|Which ancient Mesopotamian king is known for his code of laws?|Hammurabi|Nebuchadnezzar II|Sargon of Akkad|Ashurbanipal|Hammurabi of Babylon wrote a famous code of laws. (IBES GK Q15)
+IB|The first underground drainage system was introduced by which civilization?|Indus Valley Civilization|Mesopotamia Civilization|Egypt Civilization|China Civilization|Mohenjo-daro had an early drainage system. (IBES GK Q17)
+IB|The Middle Ages began after the fall of which empire?|Roman Empire|Byzantine Empire|Persian Empire|Ottoman Empire|The Western Roman Empire fell in 476 AD. (IBES GK Q24)
+IB|The First Industrial Revolution began in which year?|1760|1750|1800|1840|It started in Britain around 1760. (IBES GK Q28)
+IB|Which event marked the beginning of World War I?|Assassination of Archduke Ferdinand|Germany's invasion of Poland|Bombing of Pearl Harbor|France's invasion of Austria|The assassination at Sarajevo in 1914. (IBES GK Q32)
+IB|The two main rivers of Mesopotamia are ______ and ______.|Euphrates, Tigris|Nile, Euphrates|Tigris, Indus|Danube, Euphrates|Mesopotamia means ‘land between the two rivers’. (IBES GK Q34)
+IB|What is significant about Sumerian civilization?|Oldest written records|First democracy|Largest empire|First use of gunpowder|The Sumerians invented cuneiform writing. (IBES GK Q41)
+IB|Constantinople fell into the hands of the Muslims in:|1453|1253|1353|1653|Sultan Mehmed II conquered it in 1453. (IBES GK Q52)
+IB|In which year did Socrates die?|399 BC|350 BC|322 BC|410 BC|Socrates was executed in 399 BC. (IBES GK Q57)
+IB|Independence of Afghanistan occurred on:|19 August 1919|15 August 1916|16 August 1917|17 August 1918|Afghanistan became independent on 19 August 1919. (IBES GK Q117)
+IB|Who was the last king of Afghanistan?|Zahir Shah|Ahmad Shah Durrani|Amanullah Khan|Najibullah Khan|Zahir Shah was overthrown in 1973. (IBES GK Q119)
+IB|What year did the Geneva Accords end the Soviet-Afghan War?|1988|1980|1983|1990|The Geneva Accords were signed in 1988. (IBES GK Q122)
+IB|When did the Taliban form government in Afghanistan for the first time?|1996|1989|1992|None of these|The Taliban took Kabul in 1996. (IBES GK Q125)
+IB|In which year did the famous Northern Alliance leader Ahmed Shah Massoud die?|2001|2000|2002|2003|He was assassinated on 9 September 2001. (IBES GK Q127)
+IB|The Doha Agreement was signed on which date?|February 29, 2020|March 10, 2019|January 15, 2021|April 5, 2018|It was signed between the USA and the Taliban on 29 February 2020. (IBES GK Q129)
+IB|On which exact date was the Balfour Declaration signed?|November 2, 1917|December 10, 1917|October 15, 1917|November 5, 1917|The Balfour Declaration is dated 2 November 1917. (IBES GK Q137)
+IB|On which exact date did Israel announce its independence?|May 14, 1948|May 14, 1947|June 4, 1948|April 15, 1947|Israel declared independence on 14 May 1948. (IBES GK Q138)
+IS|Which is the oldest religion?|Hinduism|Sikhism|Zoroastrianism|Buddhism|Hinduism is regarded as the oldest of these religions. (IBES Islamic Studies Q17)
+IS|Where was Guru Nanak Dev born?|Nankana Sahib|Kartarpur|Lahore|Amritsar|Guru Nanak was born at Nankana Sahib. (IBES Islamic Studies Q35)
+IS|What does “Injeel” mean in Islamic terminology?|Good news|Law|Fragment|Scripture|Injeel (Gospel) means good news. (IBES Islamic Studies Q73)
+IS|“Karam-un-Katibin” means:|Illustrious writers|Ageing upon any subject|Reasoning by analogy|Writers of luck|The noble recording angels. (IBES Islamic Studies Q94)
+IS|Which angels are responsible for questioning the dead in the grave?|Munkar & Nakir|Jibrael|Israfeel|Ridwan|Munkar and Nakir question the dead. (IBES Islamic Studies Q96)
+IS|What material was Hazrat Adam (AS) first created from?|Dry Clay (Turab)|Light|Fire|Water|Adam (AS) was created from clay. (IBES Islamic Studies Q108)
+IS|“Najeeh Ullah” is the title of which prophet?|Prophet Nuh|Prophet Musa|Prophet Ibrahim|Prophet Isa|Hazrat Nuh (AS) is Najeeh Ullah (the confidant). (IBES Islamic Studies Q128)
+IS|Where was Prophet Ibrahim (Abraham) born?|Iraq|Saudi Arabia|Egypt|Palestine|He was born in Ur, Iraq. (IBES Islamic Studies Q155)
+IS|Which Prophet is famous with the name of Sahibul-Hooth?|Hazrat Younus (AS)|Hazrat Nooh (AS)|Hazrat Daood (AS)|None of these|Sahibul-Hooth = the man of the fish. (IBES Islamic Studies Q202)
+IS|Ashab-ul-Aika was the nation of which prophet?|Prophet Shoaib|Prophet Lut|Prophet Hud|Prophet Saleh|Hazrat Shoaib (AS) was sent to the people of Aika. (IBES Islamic Studies Q206)`;
+var SECTIONS={WM:"Wren & Martin",OL:"One-Liner",IB:"IBES General Knowledge",IS:"IBES Islamic Studies (Practice)"};
+var ALL=RAW.split("\n").map(function(l){var p=l.split("|");return{sec:p[0],q:p[1],c:p[2],o:[p[2],p[3],p[4],p[5]],e:p[6]}});
+var TOTAL=ALL.length,DB=null,S=null,nm="",timerId=null;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function show(id){["s-name","s-test","s-result"].forEach(function(x){$(x).hidden=(x!==id)});window.scrollTo(0,0)}
+function key(){return "ppsc_"+CONFIG.day.toLowerCase().replace(/\s+/g,"")+"_"+nm.toLowerCase().replace(/\s+/g," ")}
+function ld(){try{return JSON.parse(localStorage.getItem(key()))}catch(e){return null}}
+function sv(){try{localStorage.setItem(key(),JSON.stringify(S))}catch(e){}}
+$("dayline").textContent=CONFIG.day+" - "+CONFIG.subjectShort;
+$("detail").textContent=CONFIG.subjectDetail+" · "+CONFIG.date;
+document.title="PPSC One Paper – "+CONFIG.day;
+
+/* ---------- Firebase helpers ---------- */
+function loadScript(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function getDB(){
+ if(DB)return Promise.resolve(DB);
+ var ready=(window.firebase&&firebase.firestore)?Promise.resolve():
+  loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js").then(function(){return loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js")});
+ return ready.then(function(){if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();return DB})}
+function getPending(){try{return JSON.parse(localStorage.getItem(PENDING_KEY))||[]}catch(e){return[]}}
+function setPending(a){try{localStorage.setItem(PENDING_KEY,JSON.stringify(a))}catch(e){}}
+function setStatus(ok,msg){var e=$("savest");if(e){e.className="st "+(ok?"ok":"w");e.textContent=msg}}
+function flushPending(){
+ var q=getPending();if(!q.length)return Promise.resolve(true);
+ return getDB().then(function(db){
+  var chain=Promise.resolve();
+  q.forEach(function(r){chain=chain.then(function(){
+   var d={studentName:r.studentName,testDay:r.testDay,testSubject:r.testSubject,totalMarks:r.totalMarks,totalQuestions:r.totalQuestions||TOTAL,correct:r.correct,wrong:r.wrong,unanswered:r.unanswered,
+    timestamp:(Date.now()-new Date(r.iso).getTime()<300000)?firebase.firestore.FieldValue.serverTimestamp():firebase.firestore.Timestamp.fromDate(new Date(r.iso))};
+   return db.collection(COLLECTION).add(d).then(function(){var p=getPending().filter(function(x){return x.id!==r.id});setPending(p)})})});
+  return chain}).then(function(){return true},function(){return false})}
+window.addEventListener("online",function(){flushPending().then(function(ok){if(ok&&S&&S.done&&getPending().length===0)setStatus(true,"✅ Your result has been saved.")})});
+
+/* ---------- start / resume ---------- */
+$("go").onclick=function(){
+ nm=$("nm").value.trim().replace(/\s+/g," ");
+ if(nm.length<3){$("er").textContent="Please enter your full name.";return}
+ $("er").textContent="";
+ var d=ld();
+ if(d&&d.order){S=d;if(S.name)nm=S.name;
+  if(S.done){showResult(true);return}
+  if(timeLeft()<=0){finish(true);return}
+  startTest(true);return}
+ $("go").disabled=true;$("er").textContent="Checking…";
+ checkDuplicate().then(function(prev){
+  $("go").disabled=false;
+  if(prev){$("er").textContent="You have already attempted this test ("+CONFIG.day+"). Your score: "+prev.totalMarks+"/"+(prev.totalQuestions||TOTAL)+". Only 1 attempt is allowed.";return}
+  $("er").textContent="";newTest()})};
+function checkDuplicate(){
+ var t=new Promise(function(res){setTimeout(function(){res(null)},4000)});
+ var q=getDB().then(function(db){return db.collection(COLLECTION).where("studentName","==",nm).where("testDay","==",CONFIG.day).limit(1).get()})
+  .then(function(snap){return snap.empty?null:snap.docs[0].data()},function(){return null});
+ return Promise.race([q,t])}
+function newTest(){
+ var idx={WM:[],OL:[],IB:[],IS:[]};ALL.forEach(function(x,i){idx[x.sec].push(i)});
+ var order=sh(idx.WM).concat(sh(idx.OL),sh(idx.IB),sh(idx.IS));
+ S={name:nm,order:order,perm:order.map(function(){return sh([0,1,2,3])}),ans:order.map(function(){return -1}),idx:0,start:Date.now(),done:false,result:null,saved:false};
+ sv();startTest(false)}
+function timeLeft(){return CONFIG.minutes*60-Math.floor((Date.now()-S.start)/1000)}
+function startTest(resumed){
+ show("s-test");render();tick();clearInterval(timerId);timerId=setInterval(tick,1000);
+ window.onbeforeunload=function(e){if(S&&!S.done){e.preventDefault();e.returnValue="";return ""}}}
+function tick(){
+ var t=timeLeft();if(t<=0){clearInterval(timerId);$("timer").textContent="00:00";finish(true);return}
+ var m=Math.floor(t/60),s=t%60;$("timer").textContent=(m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+ $("timer").className=t<=300?"low":""}
+
+/* ---------- question screen ---------- */
+function render(){
+ var i=S.idx,x=ALL[S.order[i]];
+ $("prog").textContent="Question "+(i+1)+" of "+TOTAL;
+ var an=S.ans.filter(function(a){return a>=0}).length;$("answered").textContent="Answered "+an+" / "+TOTAL;
+ var h='<span class="tag">'+esc(SECTIONS[x.sec])+'</span><div class="q">'+(i+1)+'. '+esc(x.q)+'</div>';
+ for(var j=0;j<4;j++)h+='<button class="opt'+(S.ans[i]===j?' sel':'')+'" data-j="'+j+'">'+String.fromCharCode(65+j)+') '+esc(x.o[S.perm[i][j]])+'</button>';
+ $("qcard").innerHTML=h;
+ var bs=$("qcard").querySelectorAll(".opt");for(var k=0;k<bs.length;k++)bs[k].onclick=function(){pick(+this.getAttribute("data-j"))};
+ $("prev").disabled=(i===0);$("next").disabled=(i===TOTAL-1);
+ var g="";for(var n=0;n<TOTAL;n++)g+='<button data-n="'+n+'" class="'+(S.ans[n]>=0?'a':'')+(n===i?' cur':'')+'">'+(n+1)+'</button>';
+ $("palgrid").innerHTML=g;var ps=$("palgrid").querySelectorAll("button");for(var p=0;p<ps.length;p++)ps[p].onclick=function(){S.idx=+this.getAttribute("data-n");sv();render();window.scrollTo(0,0)}}
+function pick(j){S.ans[S.idx]=j;sv();render()}
+$("prev").onclick=function(){if(S.idx>0){S.idx--;sv();render();window.scrollTo(0,0)}};
+$("next").onclick=function(){if(S.idx<TOTAL-1){S.idx++;sv();render();window.scrollTo(0,0)}};
+$("pal").onclick=function(){$("palbox").hidden=!$("palbox").hidden};
+$("finish").onclick=function(){
+ var un=S.ans.filter(function(a){return a<0}).length;
+ if(confirm(un?("You have "+un+" unanswered question(s). Finish the test now?"):"Finish the test now?"))finish(false)};
+
+/* ---------- finish & result ---------- */
+function finish(auto){
+ if(S.done){showResult(false);return}
+ clearInterval(timerId);
+ var c=0,un=0;
+ S.order.forEach(function(q,i){var a=S.ans[i];if(a<0)un++;else if(S.perm[i][a]===0)c++});
+ S.done=true;S.result={correct:c,wrong:TOTAL-c,unanswered:un,total:c,iso:new Date().toISOString(),auto:!!auto};
+ sv();window.onbeforeunload=null;
+ var rec={id:String(Date.now())+Math.random().toString(36).slice(2,7),studentName:nm,testDay:CONFIG.day,
+  testSubject:CONFIG.day+" - "+CONFIG.subjectDetail,totalMarks:c,totalQuestions:TOTAL,correct:c,wrong:TOTAL-c,unanswered:un,iso:S.result.iso};
+ var p=getPending();p.push(rec);setPending(p);
+ showResult(false);
+ flushPending().then(function(ok){
+  if(ok){S.saved=true;sv();setStatus(true,"✅ Your result has been saved.")}
+  else setStatus(false,"⚠️ Could not save right now. Your result is stored on this phone and will be sent automatically when you are online.")})}
+function showResult(again){
+ show("s-result");$("s-test").hidden=true;
+ var r=S.result,pct=Math.round(r.correct*100/TOTAL);
+ var h='<div class="c"><div class="m">'+esc(nm)+' · '+esc(CONFIG.day)+(r.auto?' · Time is up':'')+'</div>'+
+  '<div class="m" style="margin-top:8px">Your result</div><div id="sc">'+r.correct+' / '+TOTAL+'</div><div class="m">'+pct+'%</div>'+
+  '<div class="stats"><div><b style="color:var(--ac)">'+r.correct+'</b><span class="m">Correct</span></div><div><b style="color:#c0392b">'+r.wrong+'</b><span class="m">Wrong</span></div><div><b>'+r.unanswered+'</b><span class="m">Not answered</span></div></div>'+
+  (again?'<p class="m">You have already submitted this test. Here is your review.</p>':'')+
+  '<div class="st w" id="savest">Saving your result…</div></div>';
+ var cur="",order=S.order;
+ order.forEach(function(qi,i){
+  var x=ALL[qi];
+  if(x.sec!==cur){cur=x.sec;h+='<div class="sec">'+esc(SECTIONS[cur])+'</div>'}
+  var a=S.ans[i],ci=S.perm[i].indexOf(0);
+  h+='<div class="c rv"><div class="b">'+(i+1)+'. '+esc(x.q)+'</div>';
+  for(var j=0;j<4;j++){var cls=(j===ci)?"ok":((j===a)?"no":"");
+   h+='<div class="o '+cls+'">'+String.fromCharCode(65+j)+') '+esc(x.o[S.perm[i][j]])+(j===ci?" ✅":"")+((j===a&&j!==ci)?" ❌ (your answer)":"")+'</div>'}
+  h+='<div class="e"><b>'+(a<0?"Not answered.":(a===ci?"Correct.":"Wrong."))+'</b> Correct answer: <b>'+esc(x.c)+'</b><br>'+esc(x.e)+'</div></div>'});
+ $("s-result").innerHTML=h;
+ if(again){flushPending().then(function(ok){if(S.saved||ok)setStatus(true,"✅ Your result has been saved.");else setStatus(false,"⚠️ Waiting to send your result when you are online.")})}
+ else if(S.saved||getPending().length===0)setStatus(true,"✅ Your result has been saved.")}
+getDB().catch(function(){});flushPending();
+</script></body></html>

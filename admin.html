@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PPSC Test – Admin Panel</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#1b1f24;--mu:#5d6772;--bd:#d8dee4;--ac:#0b6b4f;--acd:#084f3a;--ok:#e3f5ec;--bad:#fdeaea;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{--bg:#12161a;--card:#1c2228;--tx:#eceff2;--mu:#a2acb7;--bd:#36404a;--ac:#3fbf93;--acd:#2e9c76;--ok:#173a2c;--bad:#442020}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding-top:env(safe-area-inset-top,0)}
+.w{max-width:1100px;margin:0 auto;padding:14px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:12px 0}
+h1{font-size:21px;margin:0}.m{color:var(--mu);font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label.f{display:block;font-size:12px;font-weight:700;color:var(--mu);margin-bottom:4px}
+select,input[type=text],input[type=email],input[type=password]{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:15px}
+button{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:11px 16px;font-size:15px;cursor:pointer;font-family:inherit}
+button:hover{background:var(--acd)}button.s{background:transparent;color:var(--ac);border:1px solid var(--ac)}button.s:hover{background:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stats div{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}.stats b{display:block;font-size:22px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:760px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--bd);text-align:left;font-size:14px;vertical-align:top}
+th{background:var(--bg);font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--mu);position:sticky;top:0}
+td.n{font-weight:700}td.mk{font-weight:700;color:var(--ac)}td.w{color:#c0392b}
+.err{color:#c0392b;font-size:14px;margin-top:8px}.hid{display:none}
+@media (max-width:700px){
+ table,thead,tbody,tr,td{display:block;min-width:0;width:100%}thead{display:none}
+ tr{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin:10px 0;padding:8px 10px}
+ td{border:0;padding:4px 0;display:flex;justify-content:space-between;gap:12px;text-align:right}
+ td::before{content:attr(data-l);font-weight:700;color:var(--mu);text-align:left;flex:0 0 38%}
+}
+</style></head><body><div class="w">
+
+<div class="c top"><div><h1>PPSC Test – Admin Panel</h1><div class="m" id="conn">Connecting…</div></div>
+<div><button class="s" id="logout" hidden>Log out</button></div></div>
+
+<div class="c hid" id="login">
+ <h1 style="font-size:18px">Admin login</h1>
+ <p class="m">Your database needs a signed-in admin to view results. Use the email and password you created in Firebase → Authentication.</p>
+ <div class="ctl"><div><label class="f">Email</label><input type="email" id="em" autocomplete="username"></div>
+ <div><label class="f">Password</label><input type="password" id="pw" autocomplete="current-password"></div></div>
+ <div class="err" id="lerr"></div><p><button id="lbtn">Log in</button></p>
+</div>
+
+<div id="panel" class="hid">
+ <div class="c"><div class="ctl">
+  <div><label class="f">Test Day</label><select id="day"></select></div>
+  <div><label class="f">Search by student name</label><input type="text" id="q" placeholder="Type a name…"></div>
+  <div><label class="f">Sort by</label><select id="sort"><option value="high">Highest marks</option><option value="low">Lowest marks</option><option value="new">Latest first</option><option value="old">Oldest first</option><option value="name">Name (A–Z)</option></select></div>
+ </div>
+ <p style="margin:12px 0 0;display:flex;gap:10px;flex-wrap:wrap"><button id="csv">Download CSV</button><button id="xls" class="s">Download Excel</button></p></div>
+
+ <div class="c"><div class="stats">
+  <div><b id="sN">0</b><span class="m">Results shown</span></div>
+  <div><b id="sA">–</b><span class="m">Average marks</span></div>
+  <div><b id="sH">–</b><span class="m">Highest marks</span></div>
+  <div><b id="sL">–</b><span class="m">Lowest marks</span></div></div></div>
+
+ <div class="c tw"><table><thead><tr><th>#</th><th>Student Name</th><th>Test Day</th><th>Marks</th><th>Correct</th><th>Wrong</th><th>Date &amp; Time</th></tr></thead><tbody id="rows"></tbody></table>
+  <div class="m" id="empty" hidden style="padding:14px">No results found.</div></div>
+</div>
+<div class="err" id="gerr"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+var FIREBASE_CONFIG={
+ apiKey:"AIzaSyD9Ovd8WwuFnWacLywxqHKeJFLrOvxkfcE",
+ authDomain:"ppsc-test-preparation-d541e.firebaseapp.com",
+ projectId:"ppsc-test-preparation-d541e",
+ storageBucket:"ppsc-test-preparation-d541e.firebasestorage.app",
+ messagingSenderId:"422632141731",
+ appId:"1:422632141731:web:d7c178521b02ca0a8ba016"
+};
+var COLLECTION="test_results",ROWS=[],unsub=null,DB=null,AUTH=null;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function tsDate(r){var t=r.timestamp;if(t&&t.toDate)return t.toDate();if(r.iso)return new Date(r.iso);return null}
+function fmt(d){return d?d.toLocaleString([], {day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):""}
+function dayNo(s){var m=String(s).match(/\d+/);return m?parseInt(m[0],10):9999}
+
+var started=false,gotData=false;
+function note(m){$("gerr").innerHTML=m}
+function init(){
+ if(location.protocol!=="http:"&&location.protocol!=="https:")note("⚠️ This page is opened as a local file (<b>"+esc(location.protocol)+"</b>). Login and live results may not work this way. Open it from a web link (https) in Chrome.");
+ if(!window.firebase){$("conn").textContent="Could not load Firebase. Check your internet connection and reload.";return}
+ try{if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore()}catch(e){note("Firebase error: "+esc(e.message));$("conn").textContent="Error";return}
+ try{AUTH=firebase.auth()}catch(e){AUTH=null}
+ function go(){if(started)return;started=true;subscribe()}
+ if(AUTH){try{AUTH.onAuthStateChanged(function(u){$("logout").hidden=!u;if(started)subscribe();else go()})}catch(e){go()}setTimeout(go,4000)}else go();
+ setTimeout(function(){if(!gotData&&$("login").classList.contains("hid")){$("conn").textContent="Taking too long…";
+  note("Could not get results yet. Check: (1) open this page from a web link (https) in Chrome, not from the file manager or WhatsApp; (2) your internet is on; (3) the Firestore database is created and its rules allow you to read.")}},12000)}
+function subscribe(){
+ if(unsub){unsub();unsub=null}
+ $("conn").textContent="Loading results…";
+ unsub=DB.collection(COLLECTION).orderBy("timestamp","desc").onSnapshot(function(snap){
+  gotData=true;$("login").classList.add("hid");$("panel").classList.remove("hid");$("gerr").textContent="";
+  ROWS=snap.docs.map(function(d){var o=d.data();o.id=d.id;return o});
+  $("conn").textContent="Live · "+ROWS.length+" result"+(ROWS.length===1?"":"s")+" in database";
+  buildDays();render()},
+ function(err){
+  if(err&&err.code==="permission-denied"){
+   $("panel").classList.add("hid");$("login").classList.remove("hid");
+   $("conn").textContent="Login required";
+   if(AUTH&&AUTH.currentUser)$("lerr").textContent="This account is not allowed to read results. Check your Firestore rules."}
+  else{$("conn").textContent="Error";$("gerr").textContent="Could not load results: "+(err&&err.message||err)}})}
+$("lbtn").onclick=function(){
+ $("lerr").textContent="";
+ if(!AUTH){$("lerr").textContent="Login is not available in this browser. Open this page from a web link (https) in Chrome.";return}
+ AUTH.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(function(e){$("lerr").textContent="Login failed: "+e.message})};
+$("logout").onclick=function(){if(AUTH)AUTH.signOut()};
+
+function buildDays(){
+ var cur=$("day").value||"__all",set={};ROWS.forEach(function(r){if(r.testDay)set[r.testDay]=1});
+ var days=Object.keys(set).sort(function(a,b){return dayNo(a)-dayNo(b)||a.localeCompare(b)});
+ var h='<option value="__all">All Days</option>';days.forEach(function(d){h+='<option value="'+esc(d)+'">'+esc(d)+'</option>'});
+ $("day").innerHTML=h;$("day").value=(cur==="__all"||set[cur])?cur:"__all"}
+function filtered(){
+ var d=$("day").value,q=$("q").value.trim().toLowerCase(),s=$("sort").value;
+ var a=ROWS.filter(function(r){return(d==="__all"||r.testDay===d)&&(!q||String(r.studentName||"").toLowerCase().indexOf(q)>=0)});
+ a.sort(function(x,y){
+  if(s==="high")return (y.totalMarks-x.totalMarks)||((tsDate(x)||0)-(tsDate(y)||0));
+  if(s==="low")return (x.totalMarks-y.totalMarks);
+  if(s==="old")return (tsDate(x)||0)-(tsDate(y)||0);
+  if(s==="name")return String(x.studentName).localeCompare(String(y.studentName));
+  return (tsDate(y)||0)-(tsDate(x)||0)});
+ return a}
+function render(){
+ var a=filtered(),h="";
+ a.forEach(function(r,i){h+='<tr><td data-l="#">'+(i+1)+'</td><td class="n" data-l="Student">'+esc(r.studentName)+'</td><td data-l="Test Day">'+esc(r.testDay)+'</td><td class="mk" data-l="Marks">'+esc(r.totalMarks)+' / '+esc(r.totalQuestions||60)+'</td><td data-l="Correct">'+esc(r.correct)+'</td><td class="w" data-l="Wrong">'+esc(r.wrong)+'</td><td data-l="Date &amp; Time">'+esc(fmt(tsDate(r)))+'</td></tr>'});
+ $("rows").innerHTML=h;$("empty").hidden=a.length>0;
+ var n=a.length,sum=0,hi=null,lo=null;a.forEach(function(r){var m=+r.totalMarks||0;sum+=m;if(hi===null||m>hi)hi=m;if(lo===null||m<lo)lo=m});
+ $("sN").textContent=n;$("sA").textContent=n?(sum/n).toFixed(1):"–";$("sH").textContent=n?hi:"–";$("sL").textContent=n?lo:"–"}
+["day","q","sort"].forEach(function(id){$(id).addEventListener(id==="q"?"input":"change",render)});
+
+function dataTable(){
+ var head=["No","Student Name","Test Day","Total Marks","Out of","Correct","Wrong","Date & Time"];
+ var body=filtered().map(function(r,i){return[i+1,r.studentName,r.testDay,r.totalMarks,(r.totalQuestions||60),r.correct,r.wrong,fmt(tsDate(r))]});
+ return{head:head,body:body}}
+function fname(ext){var d=$("day").value;return "ppsc-results-"+(d==="__all"?"all-days":d.replace(/\s+/g,"-").toLowerCase())+"."+ext}
+function download(name,mime,text){
+ var b=new Blob([text],{type:mime}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);document.body.removeChild(a)},500)}
+$("csv").onclick=function(){
+ var t=dataTable();function cell(v){v=String(v==null?"":v);return '"'+v.replace(/"/g,'""')+'"'}
+ var lines=[t.head.map(cell).join(",")].concat(t.body.map(function(r){return r.map(cell).join(",")}));
+ download(fname("csv"),"text/csv;charset=utf-8","\ufeff"+lines.join("\r\n"))};
+$("xls").onclick=function(){
+ var t=dataTable();
+ var h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1"><tr>'+t.head.map(function(x){return"<th>"+esc(x)+"</th>"}).join("")+'</tr>'+
+  t.body.map(function(r){return"<tr>"+r.map(function(x){return"<td>"+esc(x)+"</td>"}).join("")+"</tr>"}).join("")+'</table></body></html>';
+ download(fname("xls"),"application/vnd.ms-excel;charset=utf-8",h)};
+init();
+</script></body></html>
