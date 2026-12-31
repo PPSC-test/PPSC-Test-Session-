@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PPSC One Paper – Daily Test</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#1b1f24;--mu:#5d6772;--bd:#d8dee4;--ac:#0b6b4f;--acd:#084f3a;--ok:#e3f5ec;--bad:#fdeaea;--warn:#b45309;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{--bg:#12161a;--card:#1c2228;--tx:#eceff2;--mu:#a2acb7;--bd:#36404a;--ac:#3fbf93;--acd:#2e9c76;--ok:#173a2c;--bad:#442020;--warn:#f0b050}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+.w{max-width:760px;margin:0 auto;padding:14px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:12px 0}
+h1{font-size:21px;margin:0 0 4px}h2{font-size:18px;margin:0 0 8px}
+.m{color:var(--mu);font-size:14px}.b{font-weight:600}
+input[type=text]{width:100%;padding:13px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:16px}
+button,a.btn{display:inline-block;background:var(--ac);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;cursor:pointer;text-decoration:none;font-family:inherit}
+button:hover,a.btn:hover{background:var(--acd)}
+button.s{background:transparent;color:var(--ac);border:1px solid var(--ac)}button.s:hover{background:var(--ok)}
+button:disabled{opacity:.45;cursor:default}
+.err{color:#c0392b;font-size:14px;min-height:20px;margin-top:6px}
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#timer{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}#timer.low{color:#c0392b}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.3px;padding:3px 10px;border-radius:99px;background:var(--ok);color:var(--ac);margin-bottom:8px}
+.q{font-size:18px;font-weight:600;margin:6px 0 12px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--tx);border:2px solid var(--bd);border-radius:12px;padding:13px 14px;margin:9px 0;font-size:16px;line-height:1.4}
+.opt:hover{background:var(--bg)}.opt.sel{border-color:var(--ac);background:var(--ok);font-weight:600}
+.nav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.pal{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:10px}
+.pal button{padding:8px 0;font-size:13px;border-radius:8px;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.pal button.a{background:var(--ok);border-color:var(--ac)}.pal button.cur{outline:2px solid var(--ac)}
+#sc{font-size:44px;font-weight:800;line-height:1.1}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.stats div{flex:1;min-width:90px;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}
+.stats b{display:block;font-size:22px}
+.rv .o{padding:8px 12px;border:1px solid var(--bd);border-radius:10px;margin:6px 0;font-size:15px}
+.rv .o.ok{background:var(--ok);border-color:var(--ac)}.rv .o.no{background:var(--bad);border-color:#c0392b}
+.rv .e{font-size:14px;color:var(--mu);margin-top:6px}
+.sec{font-weight:700;color:var(--ac);margin:18px 0 4px}
+.st{font-size:14px;margin-top:8px}.st.ok{color:var(--ac)}.st.w{color:var(--warn)}
+@media (max-width:520px){.pal{grid-template-columns:repeat(6,1fr)}.q{font-size:17px}}
+</style></head><body><div class="w">
+
+<div class="c" id="hdr"><h1>PPSC One Paper – Daily Test</h1>
+<div class="b" id="dayline"></div><div class="m" id="detail"></div></div>
+
+<div class="c" id="s-name">
+ <h2>Enter your full name</h2>
+ <input type="text" id="nm" placeholder="Your full name" autocomplete="name" maxlength="60">
+ <div class="err" id="er"></div>
+ <p class="m">70 MCQs · 15 Wren &amp; Martin + 15 One-Liner + 15 IBES GK + 15 Islamic Studies + 10 practice · 70 minutes · Only 1 attempt. If you leave by mistake, enter the same name to continue.</p>
+ <button id="go">Start Test</button>
+</div>
+
+<div id="s-test" hidden>
+ <div class="bar"><div><span class="b" id="prog"></span><div class="m" id="answered"></div></div><div id="timer">60:00</div></div>
+ <div class="c" id="qcard"></div>
+ <div class="nav"><button class="s" id="prev">← Previous</button><button class="s" id="pal">Question list</button><button id="next">Next →</button></div>
+ <div class="c" id="palbox" hidden><div class="m">Tap a number to jump. Green = answered.</div><div class="pal" id="palgrid"></div></div>
+ <div class="c" style="text-align:center"><button id="finish" style="background:#b42318">Finish Test</button></div>
+</div>
+
+<div id="s-result" hidden></div>
+
+<div class="c m" id="note"><b>Note:</b> To join the Preparation WhatsApp Group, contact Abdul Qayoom on WhatsApp: <b>0304-2426104</b>. A new test is posted daily.
+<div style="margin-top:12px"><a class="btn" href="https://chat.whatsapp.com/F0wndTBZljPIiZBIMJ2VIA?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener">Join WhatsApp Group</a></div></div>
+</div>
+
+<script>
+/* ========= DAILY SETTINGS (change these every day) ========= */
+var CONFIG={
+ day:"Test No. 26",
+ date:"31 December 2026",
+ subjectShort:"Wren & Martin book, One-Liner file, IBES GK and IBES Islamic Studies (with practice)",
+ subjectDetail:"Wren & Martin Ch. 30 · One-Liner pages 65–70 · IBES GK Q801–1000 · IBES Islamic Studies Q301–400 · Islamic Studies practice (10 mixed)",
+ minutes:70
+};
+var FIREBASE_CONFIG={
+ apiKey:"AIzaSyD9Ovd8WwuFnWacLywxqHKeJFLrOvxkfcE",
+ authDomain:"ppsc-test-preparation-d541e.firebaseapp.com",
+ projectId:"ppsc-test-preparation-d541e",
+ storageBucket:"ppsc-test-preparation-d541e.firebasestorage.app",
+ messagingSenderId:"422632141731",
+ appId:"1:422632141731:web:d7c178521b02ca0a8ba016"
+};
+var COLLECTION="test_results",PENDING_KEY="ppsc_pending_results";
+/* ========= QUESTIONS: section | question | correct | wrong | wrong | wrong | explanation ========= */
+var RAW=`WM|The Gerund is a form of the verb that:|Ends in -ing and has the force of a noun|Ends in -ing and has the force of an adjective|Is always in the past|Has no -ing form|Wren & Martin § 267: the Gerund is a verbal noun ending in -ing.
+WM|“Seeing is believing.” The word ‘Seeing’ is a:|Gerund|Present Participle|Past Participle|Infinitive|It is used as a noun (subject of ‘is’) and ends in -ing. (§ 268)
+WM|A Gerund differs from a Present Participle because the Gerund:|Has the force of a noun|Has the force of an adjective|Never ends in -ing|Is always a verb|The Participle is a verbal adjective; the Gerund is a verbal noun. (§ 268)
+WM|“Walking is a good exercise.” The Gerund ‘Walking’ is used as the:|Subject of the verb ‘is’|Object of the verb|Complement|Object of a preposition|The Gerund can be the subject of a sentence. (§ 269)
+WM|“I like swimming.” The Gerund ‘swimming’ is used as the:|Object of the verb ‘like’|Subject of the verb|Complement|Object of a preposition|The Gerund can be the object of a transitive verb. (§ 269)
+WM|“He is fond of reading.” The Gerund ‘reading’ is the:|Object of a preposition|Subject|Object of a verb|Complement|The Gerund can follow a preposition. (§ 269)
+WM|“Her hobby is collecting stamps.” The Gerund ‘collecting’ is used as the:|Complement of the verb ‘is’|Subject|Object of a verb|Object of a preposition|It completes the sense of the verb ‘is’. (§ 269)
+WM|In which sentence is the underlined word a Gerund?|His hobby is painting.|The painting man is my uncle.|He is painting the door.|The boy was painting.|‘Painting’ is a Gerund only when it works as a noun. (§ 268)
+WM|“A walking stick” and “a sleeping car” contain:|Gerunds forming compound nouns|Present Participles|Past Participles|Infinitives|A walking stick = a stick for walking (the gerund shows purpose). (§ 270)
+WM|“Please excuse my coming late.” The word before the Gerund is in the:|Possessive case|Objective case|Nominative case|Vocative case|A noun or pronoun before a Gerund takes the possessive: ‘my coming’. (§ 271)
+WM|Choose the correct sentence.|I am sure of his winning the match.|I am sure of him winning the match.|I am sure of he winning the match.|I am sure of his win the match.|The possessive ‘his’ is used before the Gerund. (§ 271)
+WM|“Having seen the film, I left.” ‘Having seen’ is a:|Perfect Participle|Perfect Gerund|Infinitive|Past tense|‘Having + past participle’ acts as an adjective phrase here. (§ 272)
+WM|The Perfect Gerund of the verb ‘write’ is:|Having written|Writing|Having been writing|To have written|The Perfect Gerund is formed with ‘having’ + past participle. (§ 272)
+WM|“He is proud of being rich.” The Gerund ‘being rich’ is:|Object of the preposition ‘of’|Subject|Complement|Object of ‘is’|The Gerund follows the preposition ‘of’. (§ 269)
+WM|“Hunting tigers is dangerous.” The Gerund ‘Hunting’ governs:|The object ‘tigers’|Nothing|The adjective ‘dangerous’|The verb ‘is’|Like a verb, the Gerund can take an object. (§ 273)
+OL|The antonym of INCONGRUOUS is:|Harmonious|Inappropriate|Absurd|Strange|Incongruous = out of place; harmonious is the opposite. (One-Liner Q1411)
+OL|The synonym of PROSCRIBE is:|Prohibit|Permit|Allow|Advise|Proscribe = to forbid or outlaw. (One-Liner Q1412)
+OL|The synonym of DISPARATE is:|Different|Similar|Equal|Same|Disparate = essentially different in kind. (One-Liner Q1418)
+OL|The synonym of VIABLE is:|Feasible|Impossible|Costly|Delayed|Viable = capable of being done or working successfully. (One-Liner Q1433)
+OL|The synonym of PROSAIC is:|Dull|Poetic|Lively|Colourful|Prosaic = ordinary and lacking imagination. (One-Liner Q1441)
+OL|“A slap on the wrist” means:|A mild punishment|A strong punishment|A handshake|A kind gesture|It means a very light punishment or warning. (One-Liner Q1450)
+OL|The synonym of EMBLEMATIC is:|Symbolic|Meaningless|Plain|Hidden|Emblematic = serving as a symbol. (One-Liner Q1451)
+OL|A “wet blanket” is a person who:|Spoils other people's enjoyment|Loves rain|Wears wet clothes|Is very polite|It refers to someone who dampens the fun. (One-Liner Q1469)
+OL|The synonym of CONDONE is:|Overlook|Punish|Condemn|Praise|Condone = to accept or forgive behaviour that is wrong. (One-Liner Q1472)
+OL|The antonym of STRINGENT is:|Lenient|Strict|Severe|Rigid|Stringent = very strict; lenient = not strict. (One-Liner Q1474)
+OL|A “cock and bull story” is:|An unbelievable story|A farm story|A true story|A short story|It means a story that is silly or hard to believe. (One-Liner Q1482)
+OL|The synonym of EXORBITANT is:|Extortionate|Cheap|Modest|Reasonable|Exorbitant = far too high (of a price). (One-Liner Q1485)
+OL|“Sub judice” means:|Under judicial consideration|Beyond the law|Out of court|Fully punished|A matter being considered by a court. (One-Liner Q1513)
+OL|“To be at sea” means:|To be puzzled or confused|To be on a ship|To be very happy|To be lost forever|It means to be confused. (One-Liner Q1516)
+OL|A “fender bender” is:|A minor traffic accident|A car mechanic|A kind of music|A bicycle|It is a minor collision between vehicles. (One-Liner Q1517)
+IB|The political term “Shadow cabinet” stands for:|A group of specialized critics in the official opposition party|A cabinet of ministers specialized in their field|A cabinet of unelected technocrats|A group of ministers who are very close to the prime minister|Opposition parties keep a ‘shadow cabinet’ to scrutinize the government. (IBES GK Q847)
+IB|Who said that, “Virtue is knowledge”?|Socrates|Aristotle|Archimedes|Ptolemy|It is a famous saying of Socrates. (IBES GK Q850)
+IB|“Plutocracy” is such a government which is run by:|Wealthy class|Scholars|Illiterates|Poor class|Plutocracy = rule by the rich. (IBES GK Q852)
+IB|Who is the Father of Liberalism?|John Locke|Rousseau|Spinoza|None of these|John Locke is called the Father of Liberalism. (IBES GK Q854)
+IB|The temporary release of a prisoner is called:|Parole|Pardon|Amnesty|Bail|Parole is a conditional temporary release. (IBES GK Q863)
+IB|Nelson Mandela was born in:|1918|1920|1921|1922|He was born on 18 July 1918. (IBES GK Q915)
+IB|Nelson Mandela of South Africa was released from prison in:|1990|1991|1992|None of these|He was freed on 11 February 1990. (IBES GK Q919)
+IB|Which woman made a breakthrough in fiber optics?|Shirley Ann Jackson|Rosalind Franklin|Grace Hopper|Marie Curie|Dr. Shirley Ann Jackson made key contributions to fibre-optic technology. (IBES GK Q921)
+IB|Ibn-e-Sina was born in:|Bukhara|Samarkand|Baghdad|None of these|Avicenna was born near Bukhara in 980. (IBES GK Q925)
+IB|Who is the Muslim scientist known as the founder of computer science?|Al-Khwarizmi|Ibn-Khaldun|Ibn-Sina|Al-Kindi|The word ‘algorithm’ comes from his name. (IBES GK Q927)
+IB|Dr. Ruth Pfau, the “Mother Theresa” of Pakistan, campaigned against which disease?|Leprosy|Cholera|Tuberculosis|Diarrhea|Dr. Ruth Pfau fought leprosy in Pakistan. (IBES GK Q929)
+IB|In which year did Dr. Ruth Pfau pass away?|2017|2015|2016|2018|She died on 10 August 2017. (IBES GK Q930)
+IB|In 1974 the famous boxer “Muhammad Ali Clay” regained the Heavyweight title by defeating:|George Foreman|Joe Frazier|Sonny Liston|Mick Tyson|The 1974 ‘Rumble in the Jungle’ was against George Foreman. (IBES GK Q935)
+IB|Salahuddin Ayubi is buried at:|Syria|Egypt|Iraq|Rome|His tomb is in Damascus, Syria. (IBES GK Q936)
+IB|Who is considered the father of Romanticism?|Rousseau|Voltaire|Dante|Russell|Jean-Jacques Rousseau is regarded as an early father of Romanticism. (IBES GK Q940)
+IS|Who was the father of Prophet Muhammad (PBUH)?|Abdullah|Abu Talib|Abdul Muttalib|Harith|The Prophet's father was Abdullah bin Abdul Muttalib. (IBES Islamic Studies Q310)
+IS|What was the name of Prophet Muhammad's (PBUH) mother?|Amina bint Wahb|Khadija bint Khuwaylid|Fatima bint Asad|Halima Sa'diya|Hazrat Amina bint Wahb. (IBES Islamic Studies Q311)
+IS|What was the name of Prophet Muhammad's (PBUH) grandfather?|Abdul Muttalib|Abu Talib|Hashim|Qusayy|Abdul Muttalib raised him after his mother's death. (IBES Islamic Studies Q312)
+IS|The first foster mother of the Holy Prophet (PBUH) was a maid of Abu Lahab. Her name was:|Hazrat Sobia (Thuwaiba)|Hazrat Ume Ayman|Hazrat Sadia|None of these|Thuwaiba nursed him for a few days. (IBES Islamic Studies Q319)
+IS|Which tribe did Prophet Muhammad (PBUH) belong to?|Quraysh tribe|Khazraj tribe|Aws tribe|Khuza'a tribe|He belonged to Banu Hashim of the Quraysh. (IBES Islamic Studies Q327)
+IS|What was the name of Prophet Muhammad's (PBUH) kunyah?|Abu al-Qasim|Abu Talib|Abu Muhammad|Abu Ali|His kunyah was Abu al-Qasim. (IBES Islamic Studies Q328)
+IS|In which Ghazwa did Hazrat Talha ibn Ubaidullah shield the Prophet (PBUH) with his body?|Uhud|Badr|Khandaq|Khybar|Talha protected him at Uhud. (IBES Islamic Studies Q342)
+IS|Identify the person whose house became the centre of preaching of Islam at the beginning:|Hazrat Arqam (RA)|Hazrat Abu Bakr (RA)|Hazrat Talha (RA)|Hazrat Usman (RA)|Dar al-Arqam was the early centre of Islam in Makkah. (IBES Islamic Studies Q367)
+IS|Who was called the Sword of Allah?|Hazrat Khalid bin Walid (RA)|Hazrat Umar (RA)|Hazrat Ali (RA)|None of these|Saifullah = Khalid bin Walid (RA). (IBES Islamic Studies Q371)
+IS|Which cousin of Holy Prophet Muhammad (PBUH) was “Mufassar-e-Quran”?|Hazrat Abdullah bin Abbas (RA)|Hazrat Hamza bin Abdul Muttalib (RA)|Hazrat Abdullah bin Mas'ood (RA)|Hazrat Ali Murtaza bin Abi Talib (RA)|Ibn Abbas is called the interpreter of the Quran. (IBES Islamic Studies Q384)
+IS|Who was said to be the first one to recite the Holy Quran openly in Haram-e-Makkah?|Hazrat Abdullah bin Masood (RA)|Hazrat Umar (RA)|Hazrat Zaid bin Sabit (RA)|Hazrat Usman (RA)|Ibn Masud recited Surah Ar-Rahman openly at the Ka'bah. (IBES Islamic Studies Q385)
+IS|In the 10th Nabvi year, a very dear and near uncle of the Holy Prophet (PBUH) died. What was his name?|Hazrat Abu Talib|Hazrat Hamza (RA)|Hazrat Zubair (RA)|Hazrat Abbas (RA)|Abu Talib died in the Year of Sorrow. (IBES Islamic Studies Q397)
+IS|The Shab-e-Miraj incident takes place on:|27 Rajab|17 Rajab|17 Ramazan|None of these|It is observed on 27 Rajab. (IBES Islamic Studies Q398)
+IS|At the event of Mi'raj, which ibadat became Farz?|Five prayers|Fast|Zakat|Jihad|The five daily prayers were made obligatory. (IBES Islamic Studies Q399)
+IS|The Holy Prophet (PBUH) during his journey to Miraj did immamat at Bait-ul-Muqadas at:|Jerusalem|Jericho|Damascus|Madina|He led the prophets in prayer at Jerusalem. (IBES Islamic Studies Q400)
+IP|Which Pillar of Islam washes the sins like water?|Namaz|Hajj|Zakat|None of these|Hadith: five daily prayers wipe out sins like a river washing dirt. (IBES Islamic Studies Q477)
+IP|“Taraweeh” means:|Rest|Charity|Fasting|Worship|Tarawih = pauses for rest between rak'ahs. (IBES Islamic Studies Q488)
+IP|The name of Zakat most of the time is repeated with:|Salat|Soam|Hajj|None of these|The Quran often mentions Salat and Zakat together. (IBES Islamic Studies Q496)
+IP|The word uttered before Namaz is called:|Takbeer-e-Tahreema|Azan|Tashhad|None of these|Takbeer-e-Tahreema (“Allahu Akbar”) begins the prayer. (IBES Islamic Studies Q497)
+IP|Give the number of Faraiz-e-Wuzu as mentioned in the Holy Quran.|Four|Five|Three|Two|Face, arms, head (wipe) and feet. (IBES Islamic Studies Q498)
+IP|What is the meaning of ‘Al-Itekaf’?|Seclusion|Ablution|Prostration|Running|Itikaf = remaining in the mosque for worship. (IBES Islamic Studies Q536)
+IP|Name the Um-mul-Momineen who narrated the maximum ahadith:|Hazrat Ayesha Siddiqua (RA)|Hazrat Khadija (RA)|Hazrat Zainab (RA)|None of these|Hazrat Ayesha (RA) narrated 2210 ahadith. (IBES Islamic Studies Q652)
+IP|The last advice of the Holy Prophet (PBUH) was about:|Salat|Rights|Men|Women|He repeatedly stressed prayer and the rights of those under one's control. (IBES Islamic Studies Q874)
+IP|What was the real (original) name of Hazrat Abu Bakr (RA)?|Abdullah ibn Usman|Sulaiman bin Jaffer|Abdul Rehman ibn Aouf|Saraqa bin Jasham|He was Abdullah ibn Abu Quhafa (Usman). (IBES Islamic Studies Q885)
+IP|What is the name of Hazrat Usman's mother?|Arwa bint Kurayz|Fatima|Salma|Hantamah|Her name was Arwa bint Kurayz. (IBES Islamic Studies Q966)`;
+var SECTIONS={WM:"Wren & Martin",OL:"One-Liner",IB:"IBES General Knowledge",IS:"IBES Islamic Studies",IP:"IBES Islamic Studies (Practice)"};
+var ALL=RAW.split("\n").map(function(l){var p=l.split("|");return{sec:p[0],q:p[1],c:p[2],o:[p[2],p[3],p[4],p[5]],e:p[6]}});
+var TOTAL=ALL.length,DB=null,S=null,nm="",timerId=null;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function show(id){["s-name","s-test","s-result"].forEach(function(x){$(x).hidden=(x!==id)});window.scrollTo(0,0)}
+function key(){return "ppsc_"+CONFIG.day.toLowerCase().replace(/\s+/g,"")+"_"+nm.toLowerCase().replace(/\s+/g," ")}
+function ld(){try{return JSON.parse(localStorage.getItem(key()))}catch(e){return null}}
+function sv(){try{localStorage.setItem(key(),JSON.stringify(S))}catch(e){}}
+$("dayline").textContent=CONFIG.day+" - "+CONFIG.subjectShort;
+$("detail").textContent=CONFIG.subjectDetail+" · "+CONFIG.date;
+document.title="PPSC One Paper – "+CONFIG.day;
+
+/* ---------- Firebase helpers ---------- */
+function loadScript(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function getDB(){
+ if(DB)return Promise.resolve(DB);
+ var ready=(window.firebase&&firebase.firestore)?Promise.resolve():
+  loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js").then(function(){return loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js")});
+ return ready.then(function(){if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();return DB})}
+function getPending(){try{return JSON.parse(localStorage.getItem(PENDING_KEY))||[]}catch(e){return[]}}
+function setPending(a){try{localStorage.setItem(PENDING_KEY,JSON.stringify(a))}catch(e){}}
+function setStatus(ok,msg){var e=$("savest");if(e){e.className="st "+(ok?"ok":"w");e.textContent=msg}}
+function flushPending(){
+ var q=getPending();if(!q.length)return Promise.resolve(true);
+ return getDB().then(function(db){
+  var chain=Promise.resolve();
+  q.forEach(function(r){chain=chain.then(function(){
+   var d={studentName:r.studentName,testDay:r.testDay,testSubject:r.testSubject,totalMarks:r.totalMarks,totalQuestions:r.totalQuestions||TOTAL,correct:r.correct,wrong:r.wrong,unanswered:r.unanswered,
+    timestamp:(Date.now()-new Date(r.iso).getTime()<300000)?firebase.firestore.FieldValue.serverTimestamp():firebase.firestore.Timestamp.fromDate(new Date(r.iso))};
+   return db.collection(COLLECTION).add(d).then(function(){var p=getPending().filter(function(x){return x.id!==r.id});setPending(p)})})});
+  return chain}).then(function(){return true},function(){return false})}
+window.addEventListener("online",function(){flushPending().then(function(ok){if(ok&&S&&S.done&&getPending().length===0)setStatus(true,"✅ Your result has been saved.")})});
+
+/* ---------- start / resume ---------- */
+$("go").onclick=function(){
+ nm=$("nm").value.trim().replace(/\s+/g," ");
+ if(nm.length<3){$("er").textContent="Please enter your full name.";return}
+ $("er").textContent="";
+ var d=ld();
+ if(d&&d.order){S=d;if(S.name)nm=S.name;
+  if(S.done){showResult(true);return}
+  if(timeLeft()<=0){finish(true);return}
+  startTest(true);return}
+ $("go").disabled=true;$("er").textContent="Checking…";
+ checkDuplicate().then(function(prev){
+  $("go").disabled=false;
+  if(prev){$("er").textContent="You have already attempted this test ("+CONFIG.day+"). Your score: "+prev.totalMarks+"/"+(prev.totalQuestions||TOTAL)+". Only 1 attempt is allowed.";return}
+  $("er").textContent="";newTest()})};
+function checkDuplicate(){
+ var t=new Promise(function(res){setTimeout(function(){res(null)},4000)});
+ var q=getDB().then(function(db){return db.collection(COLLECTION).where("studentName","==",nm).where("testDay","==",CONFIG.day).limit(1).get()})
+  .then(function(snap){return snap.empty?null:snap.docs[0].data()},function(){return null});
+ return Promise.race([q,t])}
+function newTest(){
+ var idx={WM:[],OL:[],IB:[],IS:[],IP:[]};ALL.forEach(function(x,i){idx[x.sec].push(i)});
+ var order=sh(idx.WM).concat(sh(idx.OL),sh(idx.IB),sh(idx.IS),sh(idx.IP));
+ S={name:nm,order:order,perm:order.map(function(){return sh([0,1,2,3])}),ans:order.map(function(){return -1}),idx:0,start:Date.now(),done:false,result:null,saved:false};
+ sv();startTest(false)}
+function timeLeft(){return CONFIG.minutes*60-Math.floor((Date.now()-S.start)/1000)}
+function startTest(resumed){
+ show("s-test");render();tick();clearInterval(timerId);timerId=setInterval(tick,1000);
+ window.onbeforeunload=function(e){if(S&&!S.done){e.preventDefault();e.returnValue="";return ""}}}
+function tick(){
+ var t=timeLeft();if(t<=0){clearInterval(timerId);$("timer").textContent="00:00";finish(true);return}
+ var m=Math.floor(t/60),s=t%60;$("timer").textContent=(m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+ $("timer").className=t<=300?"low":""}
+
+/* ---------- question screen ---------- */
+function render(){
+ var i=S.idx,x=ALL[S.order[i]];
+ $("prog").textContent="Question "+(i+1)+" of "+TOTAL;
+ var an=S.ans.filter(function(a){return a>=0}).length;$("answered").textContent="Answered "+an+" / "+TOTAL;
+ var h='<span class="tag">'+esc(SECTIONS[x.sec])+'</span><div class="q">'+(i+1)+'. '+esc(x.q)+'</div>';
+ for(var j=0;j<4;j++)h+='<button class="opt'+(S.ans[i]===j?' sel':'')+'" data-j="'+j+'">'+String.fromCharCode(65+j)+') '+esc(x.o[S.perm[i][j]])+'</button>';
+ $("qcard").innerHTML=h;
+ var bs=$("qcard").querySelectorAll(".opt");for(var k=0;k<bs.length;k++)bs[k].onclick=function(){pick(+this.getAttribute("data-j"))};
+ $("prev").disabled=(i===0);$("next").disabled=(i===TOTAL-1);
+ var g="";for(var n=0;n<TOTAL;n++)g+='<button data-n="'+n+'" class="'+(S.ans[n]>=0?'a':'')+(n===i?' cur':'')+'">'+(n+1)+'</button>';
+ $("palgrid").innerHTML=g;var ps=$("palgrid").querySelectorAll("button");for(var p=0;p<ps.length;p++)ps[p].onclick=function(){S.idx=+this.getAttribute("data-n");sv();render();window.scrollTo(0,0)}}
+function pick(j){S.ans[S.idx]=j;sv();render()}
+$("prev").onclick=function(){if(S.idx>0){S.idx--;sv();render();window.scrollTo(0,0)}};
+$("next").onclick=function(){if(S.idx<TOTAL-1){S.idx++;sv();render();window.scrollTo(0,0)}};
+$("pal").onclick=function(){$("palbox").hidden=!$("palbox").hidden};
+$("finish").onclick=function(){
+ var un=S.ans.filter(function(a){return a<0}).length;
+ if(confirm(un?("You have "+un+" unanswered question(s). Finish the test now?"):"Finish the test now?"))finish(false)};
+
+/* ---------- finish & result ---------- */
+function finish(auto){
+ if(S.done){showResult(false);return}
+ clearInterval(timerId);
+ var c=0,un=0;
+ S.order.forEach(function(q,i){var a=S.ans[i];if(a<0)un++;else if(S.perm[i][a]===0)c++});
+ S.done=true;S.result={correct:c,wrong:TOTAL-c,unanswered:un,total:c,iso:new Date().toISOString(),auto:!!auto};
+ sv();window.onbeforeunload=null;
+ var rec={id:String(Date.now())+Math.random().toString(36).slice(2,7),studentName:nm,testDay:CONFIG.day,
+  testSubject:CONFIG.day+" - "+CONFIG.subjectDetail,totalMarks:c,totalQuestions:TOTAL,correct:c,wrong:TOTAL-c,unanswered:un,iso:S.result.iso};
+ var p=getPending();p.push(rec);setPending(p);
+ showResult(false);
+ flushPending().then(function(ok){
+  if(ok){S.saved=true;sv();setStatus(true,"✅ Your result has been saved.")}
+  else setStatus(false,"⚠️ Could not save right now. Your result is stored on this phone and will be sent automatically when you are online.")})}
+function showResult(again){
+ show("s-result");$("s-test").hidden=true;
+ var r=S.result,pct=Math.round(r.correct*100/TOTAL);
+ var h='<div class="c"><div class="m">'+esc(nm)+' · '+esc(CONFIG.day)+(r.auto?' · Time is up':'')+'</div>'+
+  '<div class="m" style="margin-top:8px">Your result</div><div id="sc">'+r.correct+' / '+TOTAL+'</div><div class="m">'+pct+'%</div>'+
+  '<div class="stats"><div><b style="color:var(--ac)">'+r.correct+'</b><span class="m">Correct</span></div><div><b style="color:#c0392b">'+r.wrong+'</b><span class="m">Wrong</span></div><div><b>'+r.unanswered+'</b><span class="m">Not answered</span></div></div>'+
+  (again?'<p class="m">You have already submitted this test. Here is your review.</p>':'')+
+  '<div class="st w" id="savest">Saving your result…</div></div>';
+ var cur="",order=S.order;
+ order.forEach(function(qi,i){
+  var x=ALL[qi];
+  if(x.sec!==cur){cur=x.sec;h+='<div class="sec">'+esc(SECTIONS[cur])+'</div>'}
+  var a=S.ans[i],ci=S.perm[i].indexOf(0);
+  h+='<div class="c rv"><div class="b">'+(i+1)+'. '+esc(x.q)+'</div>';
+  for(var j=0;j<4;j++){var cls=(j===ci)?"ok":((j===a)?"no":"");
+   h+='<div class="o '+cls+'">'+String.fromCharCode(65+j)+') '+esc(x.o[S.perm[i][j]])+(j===ci?" ✅":"")+((j===a&&j!==ci)?" ❌ (your answer)":"")+'</div>'}
+  h+='<div class="e"><b>'+(a<0?"Not answered.":(a===ci?"Correct.":"Wrong."))+'</b> Correct answer: <b>'+esc(x.c)+'</b><br>'+esc(x.e)+'</div></div>'});
+ $("s-result").innerHTML=h;
+ if(again){flushPending().then(function(ok){if(S.saved||ok)setStatus(true,"✅ Your result has been saved.");else setStatus(false,"⚠️ Waiting to send your result when you are online.")})}
+ else if(S.saved||getPending().length===0)setStatus(true,"✅ Your result has been saved.")}
+getDB().catch(function(){});flushPending();
+</script></body></html>
